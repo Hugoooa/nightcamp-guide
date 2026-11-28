@@ -1,0 +1,746 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:dark}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#121733;color:#e8ecff}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือ Night Camp</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="jobview.css">
+<style>
+
+/* Layout: a class tree you click like a map (5 starting classes → branches → final class), then a dossier for the chosen class: who it is, stats to build, weapons, every skill as an icon tile */
+:root{
+  --bg:#edf0f7; --panel:#ffffff; --sunk:#e2e7f1; --ink:#161d36; --muted:#5a6383; --line:#cfd6e6;
+  --lamp:#c86f17; --lamp-soft:#fbe7d2; --night:#2c3270;
+  --r-melee:#c2462f; --r-ranged:#2f8a5c; --r-magic:#6a4bc4; --r-support:#1f8c9a; --r-tank:#5b6b86;
+  --s-str:#c2462f; --s-agi:#2f8a5c; --s-vit:#b0802a; --s-int:#6a4bc4; --s-dex:#1f7fb6; --s-luk:#b14d8c;
+  --el-fire:#d0482a; --el-water:#2f78c4; --el-wind:#3f9a7a; --el-earth:#8a6a3c; --el-holy:#b8901c; --el-shadow:#4a4f6a; --el-poison:#7f4fb3; --el-ghost:#5e72a8; --el-undead:#6b7a52; --el-neutral:#7a808c;
+  --display:"Chakra Petch","IBM Plex Sans Thai",system-ui,sans-serif;
+  --body:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1328; --panel:#171c37; --sunk:#11162e; --ink:#e8ebf8; --muted:#9aa2c4; --line:#283058;
+  --lamp:#f3a54a; --lamp-soft:#3a2a17; --night:#a9b2ff;
+  --r-melee:#f07a62; --r-ranged:#5fc48e; --r-magic:#a88cff; --r-support:#4fc3d2; --r-tank:#9fb0cc;
+  --s-str:#f07a62; --s-agi:#5fc48e; --s-vit:#e2b45a; --s-int:#a88cff; --s-dex:#5fb2ec; --s-luk:#e486c0;
+  --el-fire:#f2734f; --el-water:#5fa4ec; --el-wind:#5cc49e; --el-earth:#c49a5e; --el-holy:#e2c055; --el-shadow:#9ea4c6; --el-poison:#b086e3; --el-ghost:#93a6dc; --el-undead:#a7b789; --el-neutral:#a9afba;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1328; --panel:#171c37; --sunk:#11162e; --ink:#e8ebf8; --muted:#9aa2c4; --line:#283058;
+  --lamp:#f3a54a; --lamp-soft:#3a2a17; --night:#a9b2ff;
+  --r-melee:#f07a62; --r-ranged:#5fc48e; --r-magic:#a88cff; --r-support:#4fc3d2; --r-tank:#9fb0cc;
+  --s-str:#f07a62; --s-agi:#5fc48e; --s-vit:#e2b45a; --s-int:#a88cff; --s-dex:#5fb2ec; --s-luk:#e486c0;
+  --el-fire:#f2734f; --el-water:#5fa4ec; --el-wind:#5cc49e; --el-earth:#c49a5e; --el-holy:#e2c055; --el-shadow:#9ea4c6; --el-poison:#b086e3; --el-ghost:#93a6dc; --el-undead:#a7b789; --el-neutral:#a9afba;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:22px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.2px}
+h1{font-size:clamp(28px,4.4vw,42px);font-weight:700}
+h1 b{color:var(--lamp)}
+h2{font-size:20px;font-weight:600}
+.lede{margin:6px 0 0;color:var(--muted);max-width:66ch}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+
+/* filter row */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .t{font-size:12px;color:var(--muted);letter-spacing:.5px;margin-right:2px}
+.rc{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.rc i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.rc[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+.rc[aria-pressed="true"] i{background:#fff}
+
+/* class tree */
+.tree-wrap{overflow-x:auto;padding-bottom:6px}
+.tree{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:14px;min-width:1040px}
+.col{display:grid;gap:10px;align-content:start;background:var(--sunk);border-radius:14px;padding:12px}
+.node{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:7px 9px;cursor:pointer;position:relative;min-width:0}
+.node img{width:40px;height:40px;object-fit:contain;flex:none;border-radius:9px}
+.node .nm{font-family:var(--display);font-weight:600;font-size:15px;line-height:1.2}
+.node .sub{font-size:12px;color:var(--muted);display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.node .dot{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
+.node.base{border-width:2px;border-color:var(--night)}
+.node.base img{width:48px;height:48px}
+.node.base .nm{font-size:17px}
+.node[aria-pressed="true"]{border-color:var(--lamp);box-shadow:0 0 0 2px var(--lamp) inset;background:var(--lamp-soft)}
+.node.dim{opacity:.32}
+.branch{display:grid;gap:6px;padding-left:10px;border-left:2px dashed var(--line);margin-left:14px}
+.leaf{margin-left:14px;width:calc(100% - 14px);font-size:13px;padding:4px 8px;border-radius:10px}
+.leaf img{width:30px;height:30px}
+.leaf .nm{font-size:13px}
+.leaf::before{content:"";position:absolute;left:-15px;top:50%;width:12px;border-top:2px dashed var(--line)}
+.tierlbl{font-size:11px;color:var(--muted);letter-spacing:.6px}
+
+
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;align-content:start;min-width:0}
+.mcard h3{font-size:16px;font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mcard h3 small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
+.mrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;border:0;background:none;padding:2px 0;cursor:pointer;text-align:left;width:100%}
+.mrow img{width:28px;height:28px;border-radius:7px}
+.mrow .mn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mb{height:8px;border-radius:4px;background:var(--sunk);position:relative;overflow:hidden;margin-top:3px}
+.mrow .mb i{position:absolute;inset:0 auto 0 0;background:var(--lamp);border-radius:4px}
+.mrow .mv{font-size:11px;color:var(--muted);text-align:right;white-space:nowrap}
+.mrow:hover .mn{text-decoration:underline}
+.mtag.tA{background:transparent;color:var(--lamp);border:1px solid var(--lamp)}
+.mtag{font-size:10px;background:var(--lamp);color:#fff;border-radius:5px;padding:0 5px;margin-left:4px;vertical-align:1px;font-family:var(--body)}
+:root{--ember:var(--lamp);--ember-soft:var(--lamp-soft);--chip:var(--sunk);--ok:var(--r-ranged)}
+.views{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--bg);padding-block:8px}
+.vt{white-space:nowrap;flex:none;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 16px;font-family:var(--display);font-weight:600;font-size:16px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.vt small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
+.vt[aria-selected="true"]{background:var(--lamp);border-color:var(--lamp);color:#fff}
+.vt[aria-selected="true"] small{color:#fff}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+#cv .filters{top:calc(env(safe-area-inset-top,0px) + 58px)}
+.sec{display:grid;gap:10px}
+
+
+/* game data views */
+.gbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:5;background:var(--bg);padding-block:6px}
+.gbar input{flex:1 1 260px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.gbar .count{color:var(--muted);font-size:13px}
+.glede{margin:0;color:var(--muted);font-size:14px;max-width:80ch}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.gi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:7px;align-content:start;min-width:0}
+.gi h3{font-size:16px;font-weight:600;display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.gi h3 small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
+.gi p{margin:0;font-size:14px}
+.gi .sub{font-size:12.5px;color:var(--muted)}
+.gchips{display:flex;flex-wrap:wrap;gap:5px}
+.gch{font-size:12px;border-radius:6px;padding:1px 7px;background:var(--sunk);color:var(--ink);display:inline-flex;gap:5px;align-items:center}
+.gch i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.gtier{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px}
+.gtier b{font-family:var(--mono);color:var(--lamp)}
+.ttype{font-size:11px;border-radius:6px;padding:1px 7px;color:#fff;background:var(--c)}
+.etab{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.etab table{border-collapse:collapse;min-width:720px;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.etab th,.etab td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.etab th{font-weight:500;background:var(--sunk)}
+.etab td.x{font-weight:600}
+.ghead{font-family:var(--display);font-size:18px;font-weight:600;margin:6px 0 0}
+
+
+/* game data views with pictures */
+.spr{display:inline-block;flex:none;border-radius:8px;image-rendering:auto}
+.spr.none{background:var(--sunk)}
+.eli{vertical-align:-3px;flex:none}
+.gsec{font-size:18px;margin:18px 0 8px;display:flex;align-items:center;gap:8px;padding-left:10px;border-left:4px solid var(--c,var(--lamp))}
+.gsec small{font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted)}
+.gh{display:flex;gap:12px;align-items:center}
+.gh h3{margin:0}
+.gr .spr{background-color:var(--sunk)}
+.rtier{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rtier li{display:grid;grid-template-columns:28px auto 1fr;gap:8px;align-items:center;font-size:13.5px}
+.rtier b{font-family:var(--mono);color:var(--lamp);font-size:12.5px;white-space:nowrap}
+.gs .pcs{display:flex;gap:8px;align-items:flex-end;background:var(--sunk);border-radius:10px;padding:8px 10px;position:relative}
+.gs figure{margin:0;display:grid;justify-items:center;gap:2px}
+.gs figcaption{font-size:12px;color:var(--muted)}
+.gs .lvb{position:absolute;right:10px;top:8px;font-family:var(--mono);font-size:13px;color:var(--lamp);font-weight:600}
+.gs .bonus{font-weight:600}
+.gg.maps{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.gmini{width:96px;height:64px;border-radius:8px;flex:none;background-repeat:no-repeat;border:1px solid var(--line);position:relative}
+.gmini i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#ff5a3c;box-shadow:0 0 0 2px #fff}
+.lvt{font-family:var(--mono);font-size:13px;color:var(--lamp)}
+.mons{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.mons li{display:flex;gap:6px;align-items:center;background:var(--sunk);border-radius:10px;padding:4px 6px;border-left:3px solid var(--c)}
+.mons b{display:block;font-weight:500;font-size:13px;line-height:1.3}
+.mons small{font-size:12px;color:var(--muted);display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.gg.bosses{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.gb,.gp{justify-items:center;text-align:center}
+.gb .spr,.gp .spr{background-color:var(--sunk);border-radius:14px}
+.gb h3,.gp h3{justify-content:center;font-size:15px}
+.gg.pets{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.gp{border-top:3px solid var(--c)}
+.tierb{font-size:12px;font-weight:600;color:var(--c)}
+.elh{display:inline-flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px}
+.elh.row{flex-direction:row;gap:6px}
+.etab td.up{color:#1f9d55;background:color-mix(in srgb,#1f9d55 12%,transparent);font-weight:600}
+.etab td.dn{color:#d64545;background:color-mix(in srgb,#d64545 12%,transparent);font-weight:600}
+.etab td{color:var(--muted)}
+
+/* picker tiers (agy review) */
+.jb{min-height:40px}
+.jb .noimg{width:30px;height:30px;border-radius:7px;background:var(--sunk);flex:none}
+.jb.t2{padding-left:18px}
+.jb.t3{padding-left:34px}
+.jb.t3 .jn{color:var(--ink)!important;font-size:14px}
+.jb.t3::before{content:"↳";color:var(--muted);margin-right:-4px}
+.jb.t2::before{content:"↳";color:var(--muted);margin-right:-4px}
+.grp0{grid-column:1/-1}
+.grp0 .jb{max-width:360px}
+.tvn{font-size:12px;color:var(--muted);font-weight:400}
+.views{scrollbar-width:thin}
+@media (max-width:600px){
+ .ddpanel{position:static;flex-basis:100%;max-height:62vh;overscroll-behavior:contain;box-shadow:none}
+ .groups{grid-template-columns:1fr 1fr}
+ .ddnote{display:none}
+ .ddbar{position:static!important}
+ .views::after{content:"ปัดดูแท็บอื่น →";font-size:12px;color:var(--muted);white-space:nowrap;align-self:center;padding-right:6px}
+ .jb{min-height:44px}
+}
+#jv[hidden],#cv[hidden],#gv[hidden]{display:none!important}
+#gv,#gbody{min-width:0;max-width:100%}
+.etab{max-width:100%}
+
+
+.wlink{font:inherit;justify-self:start;min-height:38px;border-radius:10px;padding:4px 12px;border:1px solid var(--lamp);background:transparent;color:var(--lamp);cursor:pointer;font-weight:600}
+.wtxt{font:inherit;font-size:inherit;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.wtxt:hover,.wlink:hover{color:var(--lamp)}
+.pcb{background:none;border:0;padding:0;cursor:pointer;border-radius:10px}
+.pcb:hover .spr,.pcb:focus-visible .spr{outline:2px solid var(--lamp)}
+.wlink:focus-visible,.wtxt:focus-visible,.pcb:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+
+/* power systems view */
+.gg.power{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.pw{border-left:3px solid var(--lamp)}
+.pw .pwb{font-size:14.5px;line-height:1.55}
+.pw details summary{cursor:pointer;color:var(--lamp);font-weight:600;min-height:34px;display:flex;align-items:center}
+.pw details ul{margin:4px 0 0;padding-left:18px;display:grid;gap:4px;font-size:13.5px;line-height:1.5}
+.pw .pwp{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px;margin:0}
+/* where-to-get view */
+.wfs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.wf{font:inherit;min-height:38px;border-radius:999px;padding:4px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.wf[aria-pressed="true"]{background:var(--lamp);color:#1b1208;border-color:var(--lamp);font-weight:600}
+.gg.where{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.wc{border-top:3px solid var(--line)}
+.wc.r-rare{border-top-color:#4f97ff}.wc.r-epic{border-top-color:#b06cff}.wc.r-legend{border-top-color:#ffb43c}.wc.r-r{border-top-color:var(--lamp)}
+.wc .spr{background-color:var(--sunk)}
+.wfx{font-size:13.5px;color:var(--ink);margin:2px 0 6px}
+.ws{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ws li{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;background:var(--sunk);border-radius:10px;padding:4px 8px}
+.ws li.boss{box-shadow:inset 3px 0 0 #ff7a59}
+.ws .wn{min-width:0}.ws .wn b{display:block;font-weight:500;font-size:13.5px}.ws .wn small{display:block;font-size:12px;color:var(--muted)}
+.ws .wr{font-weight:700;color:var(--lamp);font-size:14px}
+.ws .wi{width:36px;text-align:center;font-size:20px;color:var(--lamp)}
+.ws li.ws-c,.ws li.ws-b{grid-template-columns:36px 1fr}
+.wmore{font:inherit;margin-top:12px;min-height:44px;border-radius:12px;padding:8px 18px;border:1px solid var(--lamp);background:transparent;color:var(--lamp);cursor:pointer}
+/* job dropdown */
+.ddbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ddlab{font-family:var(--display);font-weight:600;font-size:16px}
+.ddbtn{flex:1 1 260px;min-width:0;display:flex;gap:10px;align-items:center;font:inherit;font-size:17px;color:var(--ink);background:var(--sunk);border:1px solid var(--lamp);border-radius:12px;padding:6px 12px 6px 6px;cursor:pointer;text-align:left}
+.ddbtn img{width:36px;height:36px;border-radius:8px;flex:none}
+.ddbtn #ddname{flex:1;font-family:var(--display);font-weight:600}
+.ddbtn .mk{color:var(--lamp)}
+.ddarr{color:var(--lamp);font-size:14px}
+.ddbtn:focus-visible,.jb:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.ddpanel{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--bg);border:1px solid var(--lamp);border-radius:14px;padding:10px;max-height:70vh;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.ddpanel[hidden]{display:none}
+#dossier{scroll-margin-top:150px}
+.ddnote{font-size:13px;color:var(--muted)}
+.metat{color:var(--lamp)}
+/* simple job picker (old) */
+.pick{display:grid;gap:12px}
+.pickhead p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.metat{color:var(--lamp)}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px;align-content:start}
+.grp h3{font-size:13px;font-weight:500;color:var(--muted);margin:2px 4px 0;font-family:var(--body)}
+.jb{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:10px;padding:5px 8px;cursor:pointer;font:inherit;color:var(--ink)}
+.jb:hover{background:var(--sunk)}
+.jb img{width:30px;height:30px;border-radius:7px;flex:none}
+.jb .jn{font-size:15px;line-height:1.25}
+.jb.t1 .jn{font-family:var(--display);font-weight:600;font-size:16px}
+.jb.t3{padding-left:22px}
+.jb.t3 .jn{font-size:14px;color:var(--muted)}
+.jb .mk{color:var(--lamp);font-weight:600;white-space:nowrap}
+.jb[aria-pressed="true"]{background:var(--lamp-soft);border-color:var(--lamp)}
+.nowbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:6;background:var(--bg);padding-block:6px;display:none}
+.nowbar.on{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nowbar b{font-family:var(--display);font-size:17px}
+.nowbar button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:5px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+/* card codex, scoped */
+#cv .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+#cv .how div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+#cv .how b{font-family:var(--display);font-weight:500;display:block;margin-bottom:2px}
+#cv .how p{margin:0;color:var(--muted);font-size:14px}
+#cv .filters{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+#cv .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#cv .row label.t{font-size:12px;color:var(--muted);letter-spacing:.4px;min-width:64px}
+#cv input[type=search],#cv select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+#cv input[type=search]{flex:1 1 260px}
+#cv .chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+#cv .chip[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#fff}
+#cv .chip:focus-visible,#cv select:focus-visible,#cv input:focus-visible,#cv button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+#cv .preset{font:inherit;font-size:13px;border:1px dashed var(--ember);background:transparent;color:var(--ember);border-radius:8px;padding:4px 10px;cursor:pointer}
+#cv .preset[aria-pressed="true"]{background:var(--ember);color:#fff;border-style:solid}
+#cv .tip{margin:0;font-size:13.5px;color:var(--ink);background:var(--ember-soft);border-radius:8px;padding:8px 12px;max-width:90ch}
+#cv .count{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+#cv .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+#cv .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px;display:grid;gap:9px;align-content:start;min-width:0}
+#cv .card.boss{border-color:var(--ember)}
+#cv .head{display:flex;gap:12px;align-items:center}
+#cv .pic{flex:none;width:64px;height:64px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,var(--panel));border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+#cv .pic img{max-width:56px;max-height:56px;image-rendering:auto}
+#cv .pic span{font-family:var(--display);font-size:22px;color:var(--c)}
+#cv .head .ht{min-width:0;flex:1;display:grid;gap:4px}
+#cv .top{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+#cv .nm{font-family:var(--display);font-weight:500;font-size:17px;line-height:1.3}
+#cv .lv{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap}
+#cv .tags{display:flex;gap:6px;flex-wrap:wrap}
+#cv .el{font-size:12px;border-radius:6px;padding:1px 8px;color:#fff;background:var(--c)}
+#cv .bt{font-size:12px;border-radius:6px;padding:1px 8px;background:var(--ember-soft);color:var(--ember);font-weight:600}
+#cv .art{border-left:3px solid var(--c,var(--ember));padding-left:10px}
+#cv .art b{font-family:var(--display);font-weight:500}
+#cv .art .cd{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#cv .art p{margin:2px 0 0;font-size:14px}
+#cv .perks{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+#cv .perks span{background:var(--chip);border-radius:6px;padding:2px 7px}
+#cv .perks i{font-style:normal;color:var(--ink);font-weight:600}
+#cv .pas{display:grid;gap:5px;font-size:14px}
+#cv .pas div{display:flex;gap:8px;align-items:flex-start}
+#cv .pk{flex:none;font-size:11px;border-radius:5px;padding:1px 6px;margin-top:2px;border:1px solid var(--line);color:var(--muted)}
+#cv .pk.a{border-color:var(--ok);color:var(--ok)}
+#cv .map{font-size:12.5px;color:var(--muted)}
+#cv .map summary{cursor:pointer}
+#cv .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+@media (max-width:520px){#cv .grid{grid-template-columns:1fr}#cv .filters{position:static}}
+@media (prefers-reduced-motion:no-preference){#cv .chip,#cv .preset{transition:background .15s,color .15s}}
+@media (prefers-reduced-motion:no-preference){.node,.rc,.ln{transition:background .15s,border-color .15s,opacity .2s}}
+.hmons{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.hmons li{border-left:3px solid var(--c);padding:4px 0 4px 8px}
+.hm1{display:flex;gap:8px;align-items:center}.hm1>span{display:grid;gap:1px;min-width:0}
+.hweak{font-size:12.5px;color:#7fd18b;font-weight:600}
+.hdrops{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.hchip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 3px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:12.5px;cursor:pointer;min-height:30px}
+.hchip:hover,.hchip:focus-visible{border-color:var(--lamp,#ffb43c)}
+.hchip small{opacity:.75}
+.hb .hgrp{margin-top:8px}.gg.bosses{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.glv{display:inline-flex;align-items:center;gap:6px;font-size:14px}.glv input{width:80px;min-height:36px}
+.petinfo{grid-column:1/-1;min-width:0}
+@media(max-width:520px){.pett th,.pett td{padding:4px 5px;font-size:12.5px}}
+.petinfo .tbl{max-width:100%;overflow-x:auto}.pett{border-collapse:collapse;width:100%;max-width:620px}.pett th,.pett td{padding:5px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+.petway{margin:4px 0;padding-left:20px;display:grid;gap:3px}
+.howd{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px}.howd summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+#cv,#cv>*{min-width:0;max-width:100%}#forline,#forjob,#forsty{flex:1 1 160px;max-width:100%;min-width:0;text-overflow:ellipsis}#forsty[hidden],#forjob[hidden]{display:none}
+.recby{font-size:13px}.recby summary{cursor:pointer;color:var(--lamp)}.recby a{display:block;color:var(--ink);padding:2px 0}
+.hmons details>summary{list-style:none;cursor:pointer}.hmons details>summary::-webkit-details-marker{display:none}
+.hmons details[open]>summary .sub{display:none}
+.hmore{font:inherit;font-size:12.5px;border:1px dashed var(--lamp);background:transparent;color:var(--lamp);border-radius:99px;padding:2px 10px;cursor:pointer;min-height:30px}
+.hbd{margin-top:6px}.hbd>summary{cursor:pointer;color:var(--lamp);font-weight:600;min-height:36px;display:flex;align-items:center;font-size:14px}
+.glv[hidden]{display:none!important}.glvq{display:inline-flex;gap:4px;flex-wrap:wrap}.glv{flex-wrap:wrap;white-space:normal!important}.glvq .chip{min-height:36px;padding:4px 10px}.glv{white-space:nowrap}
+.hb .gh>div>.sub,.hb .gh>div>.hweak{display:block}
+.hmons{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.hmons li{background:var(--sunk);border-radius:10px;border-left:3px solid var(--c);padding:4px 6px}
+.hmons details[open]{grid-column:1/-1}.hmons li:has(details[open]){grid-column:1/-1}
+.hcar{margin-left:auto;color:var(--muted);font-style:normal}.hmons details[open] .hcar{transform:rotate(180deg)}
+.hmons .hm1 b{font-size:13.5px;font-weight:500}
+.glv b{font-size:15px}.glv input{width:150px;font-size:16px;min-height:42px;border:2px solid var(--lamp)}
+.rowrec{background:var(--lamp-soft);border-radius:10px;padding:8px 10px}
+footer details summary{cursor:pointer;color:var(--muted)}
+@media (max-width:600px){.vt small{display:none}.vt{padding:8px 12px;font-size:15px}.views{mask-image:linear-gradient(90deg,#000 85%,transparent)}}
+.views{flex-wrap:wrap;overflow:visible;gap:6px;scrollbar-width:none}
+.vt{font-size:15px;padding:6px 14px;border-radius:999px;min-height:38px}
+@media (max-width:600px){.views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.views::-webkit-scrollbar{display:none}.views::after{display:none}.vt{font-size:14px;padding:6px 12px}}
+.gearpg{display:grid;gap:10px;max-width:980px;min-width:0;grid-template-columns:minmax(0,1fr)}.gearpg>*{min-width:0}.gd .tbl{overflow-x:auto;max-width:100%}
+.gq{border:1px solid var(--lamp);background:var(--lamp-soft)}.gsteps{margin:6px 0;padding-left:22px;display:grid;gap:8px;font-size:15px}
+.gd{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.gd>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;min-height:48px;padding:12px 0}
+.gd>summary::-webkit-details-marker{display:none}.gd>summary b{font-size:16px}.gd>summary span{color:var(--muted);font-size:13px}
+.gd>summary::after{content:"แตะเพื่อดู ▾";margin-left:auto;color:var(--lamp);font-size:13px;font-weight:600}.gd[open]>summary::after{content:"ปิด ▴"}
+.gd>p,.gd>.tbl{margin:0 0 10px;font-size:14.5px}
+.gtab{border-collapse:collapse;width:100%;font-size:14px}.gtab th,.gtab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.gtab td.mono small{display:block;color:var(--muted);font-size:12px}.gtab .warnc{color:#d64545;font-weight:600}
+.t0{color:#9aa5bd;font-weight:600}.t1{color:#3f8fe0;font-weight:600}.t2{color:#d9a21f;font-weight:600}.t3{color:#a56ee8;font-weight:600}
+.gbar[hidden]{display:none!important}
+@media (max-width:600px){header .lede{font-size:14px;margin-top:4px}header h1{font-size:26px}}
+.elpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.elpick .chip{display:inline-flex;align-items:center;gap:4px}.elans{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;margin:0 0 12px}.elans p{margin:4px 0;line-height:1.9}.elr{display:inline-flex;align-items:center;gap:3px;margin:0 6px 0 2px;white-space:nowrap}.elr.up b{color:#2e9e4f}.elr.dn b{color:#d0473b}
+.elpick .chip,.glvq .chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:4px 12px;min-height:36px;cursor:pointer}.elpick .chip[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#fff}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>คู่มือ <b>Night Camp</b></h1>
+    <p class="lede">อาชีพทั้ง 46 อาชีพ อาชีพเมต้า และการ์ดมอนทั้ง <b id="total">338</b> ใบ ในหน้าเดียว</p>
+  </header>
+  <nav class="views" role="tablist" aria-label="หมวด">
+    <button class="vt" role="tab" data-v="jobs" aria-selected="true" title="46 อาชีพ · เมต้า · สกิล">อาชีพ</button>
+    <button class="vt" role="tab" data-v="cards" aria-selected="false" title="338 ใบ">การ์ดมอน</button>
+    <button class="vt" role="tab" data-v="where" aria-selected="false" title="ดรอปจากไหน">หาของ</button>
+    <button class="vt" role="tab" data-v="runes" aria-selected="false" title="77 แบบ">รูน</button>
+    <button class="vt" role="tab" data-v="gear" aria-selected="false" title="ตีบวก · ออฟ · หินออฟ · ขัดเกรด">อัปของ</button>
+    <button class="vt" role="tab" data-v="sets" aria-selected="false" title="80 ชุด">ชุดเกราะ</button>
+    <button class="vt" role="tab" data-v="maps" aria-selected="false" title="แมพตามเลเวล · ดรอปอะไร">ฟาร์มที่ไหน</button>
+    <button class="vt" role="tab" data-v="bosses" aria-selected="false" title="อยู่ไหน · ตีธาตุอะไร · ดรอปอะไร">บอส</button>
+    <button class="vt" role="tab" data-v="elements" aria-selected="false" title="ตารางแพ้ทาง">ธาตุ</button>
+    <button class="vt" role="tab" data-v="pets" aria-selected="false" title="ช่วยอะไร · ได้มายังไง">สัตว์เลี้ยง</button>
+    <button class="vt" role="tab" data-v="patch" aria-selected="false" title="แพตช์โน้ต เกมเปลี่ยนอะไรบ้าง">อัปเดตเกม</button>
+  </nav>
+
+  <div id="jv" class="sec">
+  <div class="ddbar" id="ddbar">
+    <span class="ddlab">เลือกอาชีพ</span>
+    <button type="button" class="ddbtn" id="ddbtn" aria-expanded="false" aria-controls="ddpanel"><img id="ddico" alt="" width="36" height="36"><span id="ddname"></span><span class="ddarr" aria-hidden="true">▾</span></button>
+    <span class="ddnote"><b class="metat">(เมต้า)</b> = อันดับต้นของขั้นเดียวกัน คิดจากสูตรความแรง + ความอึด + คนเล่น</span>
+    <div class="ddpanel" id="ddpanel" hidden><div class="groups" id="groups"></div></div>
+  </div>
+  <section id="dossier" aria-live="polite"></section>
+  <footer><details><summary>ⓘ วิธีคำนวณตัวเลขในหน้านี้</summary>ตัวเลขสกิลคือ % ของ ATK หรือ MATK ที่เลเวลสกิลสูงสุด · สเตตัสแนะนำคิดจากสูตรในเกม: เพดานสเตตัส = 30 + 0.55 × เลเวล (Lv 60 = 63) เกินแล้วได้ผลแค่ 40% · ATK = 1.6 × STR (DEX ถ้าใช้ธนู/ปืน) + 0.6 × เลเวล · MATK = 1.6 × INT + 0.6 × เลเวล · เกมอัปเดตแล้วตัวเลขอาจเปลี่ยน</details></footer>
+  </div>
+
+  <div id="gv" class="sec" hidden>
+    <div class="gbar"><input type="search" id="gq" placeholder="ค้นในหมวดนี้ เช่น ชื่อ ธาตุ เลเวล" aria-label="ค้นในหมวดนี้"><span class="count" id="gcount"></span></div>
+    <p class="glede" id="glede"></p>
+    <div id="gbody"></div>
+  </div>
+  <div id="cv" class="sec" hidden>
+  <details class="howd"><summary>การ์ดทำงานยังไง (แตะเพื่ออ่าน)</summary><section class="how" aria-label="การ์ดทำงานยังไง">
+    <div><b>เรียนการ์ด</b><p>กดใช้การ์ดในกระเป๋าเพื่อเรียนวิชา เรียนแล้ววิชาผูกกับตัวละคร ถ้ายังไม่เรียนจะขายในตลาดได้</p></div>
+    <div><b>ช่อง 7 และ 8</b><p>ใช้ท่าของวิชา (กด 7 หรือ 8) ดาเมจคิดจาก ATK หรือ MATK ของเรา ใส่ช่องนี้แล้วพาสซีฟของวิชาไม่ทำงาน ช่อง 8 ปลดตอนเปลี่ยนอาชีพขั้น 1</p></div>
+    <div><b>ช่องพาสซีฟ P1–P3</b><p>ได้เฉพาะพาสซีฟแบบ <span class="pk a">ติดตัว</span> ของวิชานั้น ทำงานตลอด แต่กดท่าไม่ได้ ค่าเดียวกันจากหลายใบนับใบที่แรงสุดใบเดียว P2 ปลดขั้น 2 · P3 ปลดขั้น 3</p></div>
+    <div><b>อัปเลเวลและหาการ์ด</b><p>ใช้การ์ดซ้ำที่เรียนแล้วได้ +100 แต้ม ถึง Lv 3, 6, 10 ท่าเก่งขึ้น (สูงสุด Lv 10) · มอนทุกตัวดรอปการ์ดตัวเอง 0.01% ต่อตัว ดูแมพที่เกิดได้ท้ายการ์ด</p></div>
+  </section></details>
+  <section class="filters" aria-label="ตัวกรอง">
+    <div class="row rowrec"><label class="t" for="forjob">แนะนำสำหรับ</label><select id="forline" aria-label="เลือกสายอาชีพ"><option value="">— สายอาชีพ —</option></select><select id="forjob" aria-label="เลือกอาชีพ" hidden></select><select id="forsty" aria-label="เลือกสาย" hidden></select></div>
+
+    <div class="row">
+      <input type="search" id="q" placeholder="ค้นชื่อมอน ท่า พาสซีฟ หรือแมพ เช่น ร่ายเร็ว, หอดูดาว" aria-label="ค้นหา">
+      <select id="sort" aria-label="เรียงตาม">
+        <option value="lv">เรียงตามเลเวล</option>
+        <option value="lvd">เลเวลสูงก่อน</option>
+        <option value="name">เรียงตามชื่อ</option>
+      </select>
+      <select id="lvr" aria-label="ช่วงเลเวล">
+        <option value="all">ทุกเลเวล</option>
+        <option value="1-20">Lv 1–20</option><option value="21-40">Lv 21–40</option>
+        <option value="41-60">Lv 41–60</option><option value="61-80">Lv 61–80</option>
+        <option value="81-99">Lv 81–99</option>
+      </select>
+    </div>
+    <div class="row" id="els"><label class="t">ธาตุ</label></div>
+    <div class="row" id="tagrow"><label class="t">พาสซีฟ</label></div>
+    <p class="tip" id="tip" hidden></p>
+    <div class="row"><label class="t">อื่น ๆ</label>
+      <button class="chip" id="bossOnly" aria-pressed="false">เฉพาะการ์ดบอส</button>
+      <button class="preset" data-p="clear">ล้างตัวกรอง</button>
+      <span class="count" id="count"></span>
+    </div>
+  </section>
+  <main class="grid" id="grid" aria-live="polite"></main>
+  <footer>ตัวเลขในการ์ดคือค่าที่ Lv 1 ของการ์ด · ข้อมูลซีซัน 2 อาจเปลี่ยนเมื่อเกมอัปเดต · การ์ดบอสแสดงเลเวลการ์ดตามที่เกมกำหนด ไม่ใช่เลเวลบอส</footer>
+  </div>
+</div>
+
+<script src="jobview.js"></script>
+<script src="jobplan.js"></script>
+<script>
+(()=>{
+const GVIEWS=["where","gear","runes", "sets", "maps", "bosses", "elements", "pets", "patch"];
+
+const ROLE={melee:{n:"ตีใกล้",c:"--r-melee"},ranged:{n:"ยิงไกล",c:"--r-ranged"},magic:{n:"เวท",c:"--r-magic"},support:{n:"ฮีล·บัฟทีม",c:"--r-support"},tank:{n:"HP สูง",c:"--r-tank"}};
+const STAT=[["str","STR","พลังตีใกล้"],["agi","AGI","ตีเร็ว · หลบ"],["vit","VIT","เลือด · ลดดาเมจ"],["int","INT","พลังเวท · ฮีล"],["dex","DEX","ร่ายเร็ว · แม่น · ธนู/ปืน"],["luk","LUK","คริ"]];
+const MAINN={str:"STR",int:"INT",dex:"DEX"};
+const TYPEN={phys:"กายภาพ",magic:"เวท",best:"ATK/MATK ตัวสูง",hybrid:"ผสม",buff:"บัฟ",heal:"ฮีล",debuff:"ดีบัฟ"};
+const KINDN={active:"กดใช้",passive:"ติดตัว",buff:"บัฟ",heal:"ฮีล"};
+const BASES=["knight","mage","archer","rogue","priest"];
+let D,J={},cur=null,line="all",roleF=new Set();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const img=n=>n?`jimg/${n}.webp`:"";
+const cv=v=>`var(${v})`;
+
+function nodeHtml(j,cls){
+  const dots=j.roles.map(r=>`<span class="dot" style="--c:${cv(ROLE[r].c)}" title="${ROLE[r].n}"></span>`).join("");
+  return `<button class="node ${cls}" data-j="${j.id}" aria-pressed="false">${j.head?`<img src="${img(j.head)}" alt="" loading="lazy">`:""}<span style="min-width:0"><span class="nm">${esc(j.name)}${j.meta&&/[SA]/.test(j.meta.tier)?`<span class="mtag t${j.meta.tier}">${j.meta.tier==="S"?"เมต้า S":"เมต้า A"}</span>`:""}</span><span class="sub">${dots}<span>${MAINN[j.main]}</span></span></span></button>`;
+}
+function buildTree(){
+  const t=$("#tree");
+  t.innerHTML=BASES.map(b=>{
+    const kids=D.jobs.filter(x=>x.from===b);
+    return `<div class="col"><span class="tierlbl">ขั้น 1</span>${nodeHtml(J[b],"base")}<span class="tierlbl">ขั้น 2 → ขั้น 3</span><div class="branch">${kids.map(k=>{
+      const t3=D.jobs.filter(x=>x.from===k.id);
+      return nodeHtml(k,"")+t3.map(c=>nodeHtml(c,"leaf")).join("");
+    }).join("")}</div></div>`;
+  }).join("");
+  t.querySelectorAll(".node").forEach(n=>n.onclick=()=>{location.hash=n.dataset.j});
+}
+function buildRoles(){
+  const b=$("#roleBar");
+  Object.entries(ROLE).forEach(([k,v])=>{
+    const e=document.createElement("button");e.className="rc";e.style.setProperty("--c",cv(v.c));e.setAttribute("aria-pressed","false");
+    e.innerHTML=`<i></i>${v.n}`;
+    e.onclick=()=>{roleF.has(k)?roleF.delete(k):roleF.add(k);e.setAttribute("aria-pressed",roleF.has(k));dim()};
+    b.appendChild(e);
+  });
+}
+function dim(){
+  document.querySelectorAll(".node").forEach(n=>{const j=J[n.dataset.j];n.classList.toggle("dim",roleF.size>0&&![...roleF].every(r=>j.roles.includes(r)))});
+}
+function meter(lbl,val,max,c,cap,show,extra){
+  return `<div class="meter${extra||""}"><span class="lab">${lbl}</span><span class="track"><span class="fill" style="width:${Math.min(100,val/max*100)}%;--c:${cv(c)}"></span>${cap?`<span class="capline" style="left:${cap/max*100}%" title="เพดาน Lv 60"></span>`:""}</span><span class="val mono">${show}</span></div>`;
+}
+function skillTile(s,maxMul,top){
+  const elc=`--el-${s.el||"neutral"}`;
+  const tn=TYPEN[s.type]||"", kn=KINDN[s.kind]||"";
+  const pw=s.mulmax?`<div class="pw"><span class="mini"><i style="width:${Math.max(4,s.mulmax/maxMul*100)}%"></i></span><span class="mono">${s.mulmax}%</span></div>`:"";
+  return `<article class="sk${top?" top":""}" style="--c:${cv(elc)}">${top?`<span class="star">แรงสุด</span>`:""}<div class="ic">${s.icon?`<img src="${img(s.icon)}" alt="" loading="lazy">`:""}</div><div style="min-width:0"><div class="nm">${esc(s.name)}</div><div class="meta">${kn?`<span class="chip k" style="--c:${cv(s.kind==="passive"?"--muted":"--night")}">${kn}</span>`:""}${tn?`<span class="chip">${tn}</span>`:""}<span class="chip">${esc(D.el[s.el]||"ไม่มีธาตุ")}</span><span class="chip">สูงสุด Lv ${s.max||"-"}</span>${s.cd?`<span class="chip">คูล ${s.cd} วิ</span>`:""}</div>${pw}<div class="d">${esc(s.dmax||s.d1)}</div></div></article>`;
+}
+function render_unused(id){
+  const j=J[id]||J.knight;cur=j.id;line="all";
+  document.querySelectorAll(".node").forEach(n=>n.setAttribute("aria-pressed",n.dataset.j===cur));
+  const path=j.path.map(p=>p===j.id?`<b>${esc(J[p].name)}</b>`:`<button data-j="${p}">${esc(J[p].name)}</button>`).join(" → ");
+  const maxHp=Math.max(...D.jobs.map(x=>x.hp)),maxSp=Math.max(...D.jobs.map(x=>x.sp));
+  const planSet=new Set(j.plan.map(p=>p.stat));
+  const stats=STAT.map(([k,n,t])=>meter(n,j.stats60[k],80,`--s-${k}`,63,j.stats60[k],planSet.has(k)?"":" off")).join("");
+  const order=j.plan.map((p,i)=>`<b>${MAINN[p.stat]||p.stat.toUpperCase()}</b> ${i===0?"ถึงเพดาน":"รอง"} `).join(" → ");
+  const w=j.weapons.length?j.weapons.map(x=>`<div class="wpn"><b>${esc(x.name)}</b><span class="k">${x.ranged?"ยิงไกล · ใช้ DEX":"ตัวคูณพลังอาวุธ"} <span class="mono">×${x.k??"-"}</span></span><span class="mini"><i style="width:${Math.min(100,(x.k||0)/1.4*100)}%"></i></span></div>`).join(""):`<span class="empty">ใช้อาวุธเดียวกับขั้นก่อนหน้า</span>`;
+  const sk=j.skills;const lines=j.lines.filter(l=>sk.some(s=>s.line===l.id));
+  const maxMul=Math.max(1,...sk.map(s=>s.mulmax||0));
+  const tops=new Set(j.top);
+  const prev=j.path.slice(0,-1).map(p=>`<button class="ln" data-j="${p}">ดูสกิล ${esc(J[p].name)}</button>`).join("");
+  $("#dossier").innerHTML=`
+  <div class="hero"><div class="pic">${j.head?`<img src="${img(j.head)}" alt="">`:""}</div>
+    <div style="min-width:0"><div class="path">${path}</div><h2>${esc(j.name)}</h2>
+    <div class="tags">${j.roles.map(r=>`<span class="tag" style="--c:${cv(ROLE[r].c)}">${ROLE[r].n}</span>`).join("")}<span class="tag o">ขั้น ${j.tier}</span><span class="tag o">Job สูงสุด ${j.maxJob}</span></div>
+    <p>${esc(j.desc)}</p></div></div>
+  <div class="grid2">
+    <div class="box"><h3>สเตตัสแนะนำที่ Lv 60</h3><span class="cap">ลงตามลำดับ: ${order} · เส้นตั้ง = เพดาน 63</span>${stats}</div>
+    <div class="box"><h3>ความทน · มานา</h3><span class="cap">เทียบทุกอาชีพ (ยิ่งยาว HP/SP ต่อเลเวลยิ่งเยอะ)</span>
+      ${meter("HP",j.hp,maxHp,"--r-melee",0,"×"+j.hp)}${meter("SP",j.sp,maxSp,"--r-magic",0,"×"+j.sp)}
+      <h3 style="margin-top:6px">อาวุธ</h3><div class="wpns">${w}</div>
+      ${j.traps.length?`<h3 style="margin-top:6px">ระวัง</h3><div class="traps">${j.traps.map(t=>`<div class="trap">${esc(t)}</div>`).join("")}</div>`:""}
+    </div>
+  </div>
+  <div class="box"><h3>สกิลของ${esc(j.name)} <span class="cap">${sk.length} สกิล</span></h3>
+    <div class="lines" id="lines"><button class="ln" data-l="all" aria-pressed="true">ทั้งหมด</button>${lines.map(l=>`<button class="ln" data-l="${l.id}" aria-pressed="false" style="--c:${cv("--el-"+(l.el||"neutral"))}"><i></i>${esc(l.name)}</button>`).join("")}${prev}</div>
+    <div class="legend"><span><i style="--c:var(--lamp)"></i>กรอบส้ม = แรงสุดของอาชีพ</span><span>แถบ = % ของ ATK/MATK ที่ Lv สูงสุด</span><span>สีขอบไอคอน = ธาตุ</span></div>
+    <div class="skills" id="skills"></div></div>`;
+  const draw=()=>{$("#skills").innerHTML=sk.filter(s=>line==="all"||s.line===line).map(s=>skillTile(s,maxMul,tops.has(s.id))).join("")||`<p class="empty">ไม่มีสกิลในสายนี้</p>`};
+  draw();
+  document.querySelectorAll("#lines .ln[data-l]").forEach(b=>b.onclick=()=>{line=b.dataset.l;document.querySelectorAll("#lines .ln[data-l]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+  document.querySelectorAll("#dossier [data-j]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.j});
+}
+const META={updated:"28 พ.ย. 2026",cats:[
+ {id:"lv",n:"เลเวลสูงสุด",d:"ใครเก็บเลเวลได้ไว",rows:[["puppeteer",30,8],["assassin",11,5],["archmage",10,0],["reaper",6,0],["ranger",5,1],["lightkeeper",5,1]]},
+ {id:"kills",n:"ฆ่ามอน (ฟาร์ม)",d:"เคลียร์มอนเยอะสุดในซีซัน",rows:[["puppeteer",17,3],["warlock",15,3],["ranger",12,6],["archmage",8,3],["wisp",8,2],["lightkeeper",6,1]]},
+ {id:"boss",n:"ล่าบอส",d:"ร่วมล้มบอสมากสุด",rows:[["puppeteer",17,2],["berserker",10,3],["bishop",8,3],["assassin",7,1],["swordmaster",7,1],["monk",6,2]]},
+ {id:"pvp",n:"ประลอง",d:"ชนะประลองมากสุด",rows:[["archmage",17,6],["berserker",9,4],["bishop",9,0],["puppeteer",7,2],["dragonknight",7,1],["warlock",6,0]]}]};
+const METAJOBS=new Set(["puppeteer","archmage","berserker","bishop","ranger","warlock","assassin"]);
+function buildMeta(){
+  $("#meta").innerHTML=META.cats.map(c=>`<div class="mcard"><h3>${c.n}<small>${c.d}</small></h3>${c.rows.map(([id,n,t])=>{const j=J[id];return `<button class="mrow" data-j="${id}"><img src="${img(j.head)}" alt=""><span style="min-width:0"><span class="mn">${esc(j.name)}</span><span class="mb" style="display:block"><i style="width:${n/c.rows[0][1]*100}%"></i></span></span><span class="mv mono">${n}/100 · ${t}/20</span></button>`}).join("")}</div>`).join("");
+  document.querySelectorAll("#meta .mrow").forEach(b=>b.onclick=()=>{location.hash=b.dataset.j});
+}
+
+const MK=j=>j&&j.tier>=1&&j.meta&&(j.meta.tier==="S"||j.meta.tier==="A")?` <span class="mk">(เมต้า${j.meta.tier==="S"?" ★":""})</span>`:"";
+function buildPicker(){
+  const bases=["knight","mage","archer","rogue","priest"];
+  const tv=J.traveler;const trow=tv?`<div class="grp grp0"><h3>เริ่มเกม</h3><button type="button" class="jb t1" data-j="traveler" aria-pressed="false">${tv.head?`<img src="jimg/${tv.head}.webp" alt="" width="30" height="30">`:`<i class="noimg"></i>`}<span class="jn">${esc(tv.name)} <small class="tvn">อาชีพแรกของทุกคน</small></span></button></div>`:"";
+  $("#groups").innerHTML=trow+bases.map(b=>{const kids=D.jobs.filter(x=>x.from===b);
+    const row=(x,cls)=>`<button type="button" class="jb ${cls}" data-j="${x.id}" aria-pressed="false">${x.head?`<img src="jimg/${x.head}.webp" alt="" width="30" height="30">`:`<i class="noimg"></i>`}<span class="jn">${esc(x.name)}${MK(x)}</span></button>`;
+    return `<div class="grp"><h3>สาย${esc(J[b].name)}</h3>${row(J[b],"t1")}${kids.map(k=>row(k,"t2")+D.jobs.filter(x=>x.from===k.id).map(c=>row(c,"t3")).join("")).join("")}</div>`}).join("");
+  const pan=$("#ddpanel"),btn=$("#ddbtn");
+  const setOpen=o=>{pan.hidden=!o;btn.setAttribute("aria-expanded",o)};
+  btn.onclick=e=>{e.stopPropagation();setOpen(pan.hidden);if(!pan.hidden){const c=pan.querySelector('.jb[aria-pressed="true"]');c&&c.focus()}};
+  document.querySelectorAll("#groups .jb").forEach(n=>n.onclick=()=>{setOpen(false);location.hash=n.dataset.j});
+  document.addEventListener("click",e=>{if(!pan.hidden&&!$("#ddbar").contains(e.target))setOpen(false)});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pan.hidden){setOpen(false);btn.focus()}});
+  $("#ddbar").addEventListener("focusout",e=>{if(!pan.hidden&&e.relatedTarget&&!$("#ddbar").contains(e.relatedTarget))setOpen(false)});
+}
+function nowbar(j){$("#ddname").innerHTML=esc(j.name)+MK(j);const i=$("#ddico");if(j.head){i.src="jimg/"+j.head+".webp";i.style.visibility="visible"}else i.style.visibility="hidden";document.querySelectorAll("#groups .jb").forEach(n=>n.setAttribute("aria-pressed",n.dataset.j===j.id))}
+window.goCard=n=>{const go=()=>{const q=document.getElementById("q");if(q){q.value=n;q.dispatchEvent(new Event("input"))}window.scrollTo({top:0,behavior:"auto"})};if(location.hash==="#cards")go();else{location.hash="cards";setTimeout(go,60)}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-card]");if(b){e.preventDefault();window.goCard(b.dataset.card)}});
+window.goWhere=n=>{window.__wq=n;if(location.hash==="#where"&&window.GV)window.GV.show("where");else location.hash="where";window.scrollTo({top:0,behavior:"auto"})};
+document.addEventListener("click",e=>{const m=e.target.closest("[data-where-mon]");if(m){e.preventDefault();window.goWhere(m.dataset.whereMon);return}const b=e.target.closest("[data-where]");if(b){e.preventDefault();window.goWhere(b.dataset.where)}});
+function route(){const h=location.hash.slice(1);if(h==="cards"||GVIEWS.includes(h)){showView(h);return}showView("jobs");const id=J[h]?h:(cur||"knight");cur=id;nowbar(J[id]);JobView.render($("#dossier"),D,id,{img:"jimg/",nav:x=>{location.hash=x}});}
+fetch("jobs-data.json").then(r=>r.json()).then(d=>{D=d;d.jobs.forEach(x=>J[x.id]=x);buildPicker();route();window.addEventListener("hashchange",()=>{route();if(J[location.hash.slice(1)])$("#dossier").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})})}).catch(()=>{$("#dossier").innerHTML=`<p class="empty">โหลดข้อมูลอาชีพไม่สำเร็จ ลองรีเฟรชหน้า</p>`});
+
+function showView(v){const jobs=!(v==="cards"||GVIEWS.includes(v));document.getElementById("jv").hidden=!jobs;document.getElementById("cv").hidden=v!=="cards";document.getElementById("gv").hidden=!GVIEWS.includes(v);document.querySelectorAll(".vt").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===(jobs?"jobs":v)));if(GVIEWS.includes(v))window.GV&&window.GV.show(v)}
+document.querySelectorAll(".vt").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v==="jobs"?(cur||"knight"):b.dataset.v});
+
+})();
+</script>
+<script>
+(()=>{
+
+const ELN={wind:"ลม",water:"น้ำ",earth:"ดิน",fire:"ไฟ",poison:"พิษ",shadow:"มืด",holy:"ศักดิ์สิทธิ์",ghost:"วิญญาณ",undead:"อันเดด",neutral:"ไม่มีธาตุ"};
+const TAGS=[["ร่ายเร็ว","ร่ายเร็ว"],["คูลดาวน์","คูลดาวน์"],["ประหยัด SP","SP ลดลง"],["ฟื้น HP","ฟื้น HP"],["HP สูงสุด","HP สูงสุด"],["ลดดาเมจที่รับ","รับดาเมจลด|ลดลง"],["แรงกับบอส","แรงกับบอส"],["ตีเบิ้ล","ตีเบิ้ล"],["คริ","คริ"],["ดูดเลือด","ดูดเลือด"],["ตีเร็ว","ตีและเดินเร็ว"],["สกิลวงกว้าง","วงกว้างขึ้น"],["ปฏิกิริยาธาตุ","ปฏิกิริยาธาตุ"],["เรียกวิญญาณ","เรียกวิญญาณ|วิญญาณ"],["เป้ารับดาเมจเพิ่ม","รับดาเมจเพิ่ม"]];
+const PRESET={bishop:["ร่ายเร็ว","คูลดาวน์","ประหยัด SP"],warlock:["ร่ายเร็ว","คูลดาวน์","แรงกับบอส","ปฏิกิริยาธาตุ"],puppet:["แรงกับบอส","ตีเบิ้ล","คริ","คูลดาวน์"],reaper:["แรงกับบอส","ตีเบิ้ล","คริ","ดูดเลือด"],archmage:["ปฏิกิริยาธาตุ","ร่ายเร็ว","คูลดาวน์","สกิลวงกว้าง"],tank:["HP สูงสุด","ลดดาเมจที่รับ","ฟื้น HP"]};
+const TIP={
+ bishop:"บิชอปสายฮีล: เน้นร่ายเร็ว คูลดาวน์ลด และประหยัด SP · ช่อง P ได้เฉพาะพาสซีฟ \"ติดตัว\" เลือกใบที่บรรทัดติดตัวเป็นค่าพวกนี้",
+ warlock:"วอร์ล็อคตะเกียง (สายเวท สาป เรียกภูต): ดาเมจคิดจาก MATK · เน้นร่ายเร็ว คูลดาวน์ลด แรงกับบอส และปฏิกิริยาธาตุ · ดูดาเมจธาตุที่ตรงกับเวทที่ใช้บ่อยด้วย",
+ puppet:"นักเชิดหุ่น (สายโจร บังคับหุ่นสู้แทน): ใช้ ATK · เน้นแรงกับบอส ตีเบิ้ล คริ และคูลดาวน์ลด · ยังไม่ได้เช็กว่าพาสซีฟเพิ่มดาเมจให้หุ่นด้วยไหม",
+ reaper:"ยมทูต (เคียว ตีใกล้): ใช้ ATK · เน้นแรงกับบอส ตีเบิ้ล คริ ดูดเลือด · สกิลวิญญาณเป็นธาตุมืด ใบที่ให้ \"ดาเมจธาตุมืด\" ก็คุ้ม",
+ archmage:"อาร์คเมจ (เวทผสมธาตุ สายฟ้าเป็นหลัก ใช้น้ำ ลม ไฟ วนกัน): ดาเมจคิดจาก MATK · ตัวนี้ทำปฏิกิริยาธาตุแรงที่สุดในเกม เลยเน้นปฏิกิริยาธาตุแรงขึ้น ตามด้วยร่ายเร็ว คูลดาวน์ลด และสกิลวงกว้าง",
+ tank:"สายถึก: HP สูงสุด ลดดาเมจที่รับ และฟื้น HP · ดูใบที่ลดดาเมจธาตุตรงกับมอนในแมพที่ฟาร์มด้วย"};
+const st={q:"",el:new Set(),tag:new Set(),lv:"all",sort:"lv",boss:false};
+let DATA=[];let IMG={};let REC=null,RECBY={},FOR=null;
+fetch("jobs-data.json").then(r=>r.json()).then(d=>{const sel=document.getElementById("forjob"),ss=document.getElementById("forsty");RECBY={};REC=d;
+ const JS=d.jobs.filter(j=>j.mech&&j.mech.styles);const JJ={};d.jobs.forEach(x=>JJ[x.id]=x);const root=x=>{while(x&&x.tier>1&&JJ[x.from])x=JJ[x.from];return x};
+ const fl=document.getElementById("forline");JS.filter(j=>j.tier===1).forEach(j=>{const o=document.createElement("option");o.value=j.id;o.textContent="สาย"+j.name;fl.appendChild(o)});
+ const TN={1:"ขั้น 1",2:"ขั้น 2",3:"ขั้น 3"};
+ const fillJob=(keep)=>{const r=fl.value;sel.innerHTML="";if(!r){sel.hidden=true;return}JS.filter(x=>(root(x)||{}).id===r).sort((a,b)=>a.tier-b.tier).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=`${x.name} (${TN[x.tier]})`;sel.appendChild(o)});sel.hidden=false;if(keep)sel.value=keep};
+ fl.onchange=()=>{fillJob();fillSty(0);apply()};
+ JS.forEach(j=>j.mech.styles.forEach(stl=>((stl.rec||{}).cards||[]).forEach(c=>{(RECBY[c.n]=RECBY[c.n]||[]).push({j:j.id,jn:j.name,sn:stl.name})})));
+ const apply=()=>{const tip=$("#tip");const j=JS.find(x=>x.id===sel.value);if(!j){FOR=null;ss.hidden=true;tip.hidden=true;draw();return}
+  const i=+ss.value||0,stl=j.mech.styles[i];const L=(stl.rec||{}).cards||[];FOR=new Set(L.map(c=>c.n));
+  tip.innerHTML=`<b>การ์ดที่เหมาะกับ ${esc(j.name)} · ${esc(stl.name)}</b> (ชุดเดียวกับในหน้าอาชีพ เลือกจากวิธีเล่นของสายนี้) ${L.map((c,n)=>`<br>${["ช่อง 1","ช่อง 2","ช่อง 3","ปลายเกม"][n]||""}: ${esc(c.n)} — ${esc(c.a)}`).join("")}`;tip.hidden=false;draw()};
+ const fillSty=k=>{const j=JS.find(x=>x.id===sel.value);if(!j){ss.hidden=true;return}ss.innerHTML=j.mech.styles.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join("");ss.value=String(k||0);ss.hidden=false};
+ sel.onchange=()=>{fillSty(0);apply()};ss.onchange=apply;
+ try{const l=(localStorage.getItem("nc_last")||"").split("|");const lj=JS.find(x=>x.id===l[0]);if(lj){fl.value=(root(lj)||{}).id||"";fillJob(lj.id);fillSty(+l[1]||0)}}catch(e){}
+ if(sel.value)apply();else if(DATA.length)draw()}).catch(()=>{});
+const $=s=>document.querySelector("#cv "+s)||document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function chips(){
+  const er=$("#els");
+  Object.entries(ELN).forEach(([k,v])=>{const b=document.createElement("button");b.className="chip";b.textContent=v;b.setAttribute("aria-pressed","false");b.style.setProperty("--c",`var(--el-${k})`);b.onclick=()=>{tog(st.el,k,b)};er.appendChild(b)});
+  const tr=$("#tagrow");
+  TAGS.forEach(([lab])=>{const b=document.createElement("button");b.className="chip";b.textContent=lab;b.dataset.tag=lab;b.setAttribute("aria-pressed","false");b.onclick=()=>{tog(st.tag,lab,b)};tr.appendChild(b)});
+}
+function tog(set,k,b){set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k));draw()}
+function syncTags(){document.querySelectorAll("#tagrow .chip").forEach(b=>b.setAttribute("aria-pressed",st.tag.has(b.dataset.tag)))}
+
+function match(c){
+  if(FOR&&!FOR.has(c.n))return false;
+  if(st.boss&&!c.boss)return false;
+  if(st.el.size&&!st.el.has(c.el))return false;
+  if(st.lv!=="all"){const[a,b]=st.lv.split("-").map(Number);if(c.boss||c.lv<a||c.lv>b)return false}
+  if(st.tag.size){const re=[...st.tag].map(t=>new RegExp(TAGS.find(x=>x[0]===t)[1]));if(!re.some(r=>r.test(c.pas)))return false}
+  if(st.q){const h=(c.n+" "+c.an+" "+c.ad+" "+c.pas+" "+c.map+" "+(ELN[c.el]||"")).toLowerCase();if(!st.q.split(/\s+/).every(w=>h.includes(w)))return false}
+  return true;
+}
+function card(c){
+  const col=`var(--el-${c.el||"neutral"})`;
+  const perks=(c.perks||"").split("|").filter(Boolean).map(p=>{const i=p.indexOf(":");return `<span>Lv <i>${esc(p.slice(0,i))}</i> ${esc(p.slice(i+1))}</span>`}).join("");
+  const pas=(c.pas||"").split(" || ").filter(Boolean).map(p=>{const a=p.startsWith("A:");const t=p.slice(2).split(" / ");
+    const txt=a?esc(t.join(" · ")):`${esc(t[1]||"")}<br><small style="color:var(--muted)">เมื่อ ${esc(t[0]||"")}${t[2]?" · "+esc(t[2]):""}</small>`;
+    return `<div><span class="pk ${a?"a":""}">${a?"ติดตัว":"มีเงื่อนไข"}</span><span>${txt}</span></div>`}).join("");
+  const maps=(c.map||"").split(" ; ").filter(Boolean);
+  const mapHtml=maps.length?`<details class="map"><summary>เกิดที่ ${esc(maps[0])}${maps.length>1?` และอีก ${maps.length-1} แมพ`:""}</summary>${maps.slice(1).map(esc).join("<br>")}</details>`:`<div class="map">${c.boss?"ดรอปจากบอส":"ยังไม่พบแมพที่เกิดในข้อมูล"}</div>`;
+  return `<article class="card ${c.boss?"boss":""}" style="--c:${col}">
+    <div class="head"><div class="pic">${IMG[c.id]?`<img src="${IMG[c.id]}" alt="${esc(c.n)}" loading="lazy" width="56" height="56" style="width:auto;height:auto">`:`<span>${c.boss?"♛":esc((c.n||"?").slice(0,1))}</span>`}</div>
+    <div class="ht"><div class="top"><span class="nm">${esc(c.n)}</span><span class="lv">${c.boss?"":"Lv "+c.lv}</span></div>
+    <div class="tags"><span class="el" style="--c:${col}">${esc(ELN[c.el]||c.el)}</span>${c.boss?'<span class="bt">การ์ดบอส</span>':""}</div></div></div>
+    <div class="art"><b>${esc(c.an)}</b> <span class="cd">· คูล ${c.cd} วิ</span><p>${esc(c.ad)}</p></div>
+    ${perks?`<div class="perks">${perks}</div>`:""}
+    <div class="pas">${pas}</div>
+    ${mapHtml}
+    ${(RECBY[c.n]||[]).length?`<details class="recby"><summary>แนะนำใน ${RECBY[c.n].length} สาย</summary>${RECBY[c.n].map(r=>`<a href="#${r.j}">${esc(r.jn)} · ${esc(r.sn)}</a>`).join("")}</details>`:""}
+    <button type="button" class="wlink" data-where="${esc(c.n)}">มอนตัวนี้ดรอปอะไรบ้าง →</button>
+  </article>`;
+}
+let CN=40;// แสดงทีละ 40 ใบ กดแสดงเพิ่มได้ (เดิมเรนเดอร์ 338 ใบทีเดียว)
+function draw(more){
+  if(!more)CN=40;
+  let L=DATA.filter(match);
+  const s=st.sort;L.sort((a,b)=>s==="name"?a.n.localeCompare(b.n,"th"):s==="lvd"?(b.boss-a.boss)||(b.lv-a.lv):(a.boss-b.boss)||(a.lv-b.lv));
+  $("#grid").innerHTML=L.length?L.slice(0,CN).map(card).join(""):'<div class="empty">ไม่มีการ์ดที่ตรงตัวกรองนี้ ลองเอาตัวกรองออกบางอัน</div>';
+  let mb=document.getElementById("cmore");if(!mb){mb=document.createElement("button");mb.type="button";mb.id="cmore";mb.className="wmore";mb.onclick=()=>{CN+=40;draw(true)};$("#grid").after(mb)}
+  mb.hidden=L.length<=CN;mb.textContent=`แสดงเพิ่ม (อีก ${Math.max(0,L.length-CN)} ใบ)`;
+  $("#count").textContent=`แสดง ${Math.min(CN,L.length)} จาก ${L.length} ใบที่ตรงตัวกรอง (ทั้งหมด ${DATA.length})`;
+}
+$("#q").addEventListener("input",e=>{st.q=e.target.value.trim().toLowerCase();draw()});
+$("#sort").addEventListener("change",e=>{st.sort=e.target.value;draw()});
+$("#lvr").addEventListener("change",e=>{st.lv=e.target.value;draw()});
+$("#bossOnly").onclick=e=>{st.boss=!st.boss;e.target.setAttribute("aria-pressed",st.boss);draw()};
+document.querySelectorAll(".preset").forEach(b=>b.onclick=()=>{st.tag.clear();st.el.clear();st.q="";$("#q").value="";st.lv="all";$("#lvr").value="all";st.boss=false;$("#bossOnly").setAttribute("aria-pressed","false");document.querySelectorAll("#els .chip").forEach(x=>x.setAttribute("aria-pressed","false"));const f=document.getElementById("forjob");if(f){const fl0=document.getElementById("forline");if(fl0)fl0.value="";f.innerHTML="";f.hidden=true;FOR=null;$("#tip").hidden=true;const g=document.getElementById("forsty");if(g)g.hidden=true}syncTags();draw()});
+chips();
+fetch("cards-data.json").then(r=>r.json()).then(d=>{DATA=d;$("#total").textContent=d.length;draw()}).catch(()=>{$("#grid").innerHTML='<div class="empty">โหลดข้อมูลการ์ดไม่สำเร็จ ลองรีเฟรชหน้า</div>'});
+fetch("card-images.json").then(r=>r.json()).then(m=>{IMG=m;if(DATA.length)draw()}).catch(()=>{});
+
+})();
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ELN={neutral:"ไม่มีธาตุ",water:"น้ำ",earth:"ดิน",fire:"ไฟ",wind:"ลม",poison:"พิษ",holy:"ศักดิ์สิทธิ์",shadow:"มืด",ghost:"วิญญาณ",undead:"อันเดด"};
+const elc=e=>`var(--el-${e||"neutral"})`;
+const TYPEN={hv:["เกราะหนัก","--r-tank"],lt:["เกราะเบา","--r-ranged"],mg:["ชุดผ้าเวท","--r-magic"],rg:["ชุดนักเดินทาง","--r-support"]};
+let G=null,cur=null;
+const LEDE={power:"ทุกระบบในเกมที่ทำให้ตัวละครเก่งขึ้น พร้อมตัวเลขจริง (ซีซัน 2) วิธีได้มา และควรทำช่วงไหน · ช่วงที่บอกว่า (อนุมาน) คือความเห็นจากตัวเลข ไม่ใช่คำแนะนำทางการ",where:"พิมพ์ชื่อของ รูน หรือวัสดุ แล้วดูว่าดรอปจากมอนตัวไหน ที่แมพไหน โอกาสกี่ % หรือคราฟต์ได้ที่ไหน · % เป็นค่าตั้งต้นต่อการฆ่า 1 ตัว ยังไม่รวมบัฟดรอป",runes:"รูนใส่ในสกิลที่หน้าสกิล (K) แต่ละแบบใส่ได้กับสกิลบางชนิด รวม 3 อันขั้นเดียวกันเป็นขั้นถัดไปที่ป๋าหมูหริ่ง (ช่างตีเหล็กในค่ายกลางป่า)",
+ sets:"ใส่ครบ 3 ชิ้นของชุดเดียวกันได้โบนัสชุด · เลเวลคือเลเวลต่ำสุดที่ใส่ชิ้นในชุดได้",
+ maps:"ใส่เลเวลของคุณ แล้วดูว่าแมพไหนเหมาะ มอนแต่ละตัวควรตีด้วยธาตุอะไร และดรอปของอะไรที่น่าเก็บ · แตะชื่อของ เพื่อดูทุกที่ที่ได้ของชิ้นนั้น",
+ bosses:"บอสแต่ละตัวอยู่แมพไหน เลเวลเท่าไหร่ ควรตีด้วยธาตุอะไร และดรอปอะไรบ้าง (% ต่อการฆ่า 1 ครั้ง) · แตะชื่อของเพื่อดูที่มาอื่น",
+ elements:"ตารางแพ้ทาง: แถว = ธาตุที่เราตี · คอลัมน์ = ธาตุของมอน · ตัวเลขคือ % ดาเมจที่เข้า",
+ gear:"ตีบวก ออฟ หินออฟ ขัดเกรด และค่าสุ่มของชิ้น · ข้างบนคือสิ่งที่ต้องทำ แตะหัวข้อด้านล่างเพื่อดูตัวเลขละเอียด",
+ pets:"สัตว์เลี้ยงไม่เพิ่มพลังต่อสู้ ช่วยแค่เดินเร็วขึ้นและเก็บของให้ · ยิ่งระดับสูง เดินเร็วขึ้น เก็บของได้ไกลขึ้น และเก็บถี่ขึ้น",
+ patch:"สรุปการเปลี่ยนแปลงในเกมแต่ละเวอร์ชัน เรียงเวอร์ชันใหม่สุดไว้ด้านบน"};
+const SP=(k,i,s,t="")=>{if(i==null||!G.sheets)return `<i class="spr none" style="width:${s}px;height:${s}px" aria-hidden="true"></i>`;const m=G.sheets[k];return `<i class="spr" role="img" aria-label="${esc(t)}" style="width:${s}px;height:${s}px;background:url(${m.f}) -${(i%m.c)*s}px -${Math.floor(i/m.c)*s}px/${m.c*s}px ${m.r*s}px no-repeat"></i>`};
+const ELI=(e,s=18)=>`<img class="eli" src="gimg/el/${e||"neutral"}.webp" alt="" width="${s}" height="${s}">`;
+const REGN={woods:"ป่ากองไฟ",south:"แดนใต้",high:"ที่ราบสูง",north:"แดนเหนือ",bell:"เมืองหอระฆัง"};
+const PETT={common:["ธรรมดา","#7d8392"],uncommon:["ไม่ธรรมดา","#5fc46a"],rare:["หายาก","#4f97ff"],epic:["มหากาพย์","#b06cff"],legendary:["ตำนาน","#ffb43c"],mystic:["ลี้ลับ","#ff6fa0"]};
+const SLOTN={top:"เสื้อ",pants:"กางเกง",acc:"เครื่องประดับ"};
+function items(v){
+ if(v==="runes")return [{list:G.runes.map(r=>({k:(r.n+" "+r.target+" "+r.tiers.map(t=>t.eff).join(" ")).toLowerCase(),h:`<article class="gi gr"><header class="gh">${SP("runes",r.i,48,r.n)}<div><h3>${esc(r.n)}</h3><span class="sub">ใส่ใน${esc(r.target)}</span></div></header><ol class="rtier">${r.tiers.map(t=>`<li>${SP("runes",t.i,28)}<b>ขั้น ${t.t}</b><span>${esc(t.eff)}</span></li>`).join("")}</ol><span class="sub">ราคาร้านขั้นแรก ${r.tiers[0]?Number(r.tiers[0].p).toLocaleString():"-"} เหรียญ</span><button type="button" class="wlink" data-where="${esc(r.n)}">ดรอปจากมอนตัวไหน →</button></article>`}))}];
+ if(v==="sets"){const g={};G.sets.slice().sort((a,b)=>a.lv-b.lv).forEach(s=>{(g[s.type]=g[s.type]||[]).push(s)});return ["hv","lt","mg","rg"].filter(t=>g[t]).map(t=>({t:TYPEN[t][0],c:TYPEN[t][1],list:g[t].map(s=>({k:(s.pass+" "+s.pc.map(p=>p.n).join(" ")+" "+TYPEN[t][0]+" lv"+s.lv).toLowerCase(),h:`<article class="gi gs"><div class="pcs">${s.pc.map(p=>`<figure><button type="button" class="pcb" data-where="${esc(p.n)}" title="${esc(p.n)} ได้จากไหน">${SP("items",p.i,56,p.n)}</button><figcaption>${esc(SLOTN[p.slot]||p.slot)}</figcaption></figure>`).join("")}<span class="lvb">Lv ${s.lv}</span></div><h3>${esc(s.pc[0]?s.pc[0].n.replace(/^(เสื้อ|เกราะอก|เกราะ|ชุด)/,""):s.id)}</h3><p class="bonus">${esc(s.pass)}</p><span class="sub">${s.pc.map(p=>`<button type="button" class="wtxt" data-where="${esc(p.n)}">${esc(p.n)}</button>`).join(" · ")}</span><span class="sub">แตะชิ้นไหนก็ได้ เพื่อดูว่าดรอปจากมอนตัวไหน</span></article>`}))}))}
+ if(v==="maps"){const my=+($("#glv")&&$("#glv").value)||0;const rng=m=>{const x=(m.lv||"").match(/(\d+)\D+(\d+)/);return x?[+x[1],+x[2]]:null};const g={};H.maps.forEach(m=>{const r=rng(m);if(my&&(!r||my<r[0]-5||my>r[1]+5))return;const k=m.reg||"other";(g[k]=g[k]||[]).push(m)});
+  const chip=d=>`<button type="button" class="hchip" data-where="${esc(d.n)}" title="ดูทุกที่ที่ได้ ${esc(d.n)}">${HSP(d)}<span>${esc(d.n)}</span>${d.p!=null?`<small class="mono">${pctf(d.p)}</small>`:""}</button>`;
+  const wk=x=>x.weak&&x.weak.length?`<span class="hweak">ตีด้วย ${x.weak.map(e=>`${ELI(e,14)}${esc(ELN[e]||e)}`).join(" ")} แรงสุด</span>`:"";
+  const fit=m=>{const r=rng(m);return r?Math.abs((r[0]+r[1])/2-my):99};
+  if(my){const all=Object.values(g).flat().sort((a,b)=>fit(a)-fit(b));const best=all.slice(0,3);const mk=m=>({k:(m.n+" "+m.lv).toLowerCase(),h:H_MAP(m)});return [{t:`แนะนำสำหรับ Lv ${my}`,list:best.map(mk)},{t:"แมพอื่นในช่วงนี้",list:all.slice(3).map(mk)}]}
+  return Object.keys(g).map(r=>({t:REGN[r]||"อื่น ๆ",list:g[r].map(m=>({k:(m.n+" "+m.lv+" "+(m.note||"")+" "+m.mon.map(x=>x.n+" "+x.drops.map(d=>d.n).join(" ")).join(" ")).toLowerCase(),h:H_MAP(m)}))}))}
+ if(v==="bosses"){const KN={story:"บอสเนื้อเรื่อง",world:"บอสโลก",dungeon:"บอสดันเจียน"};
+  const chip=d=>`<button type="button" class="hchip" data-where="${esc(d.n)}">${HSP(d)}<span>${esc(d.n)}</span>${d.p!=null?`<small class="mono">${pctf(d.p)}</small>`:""}</button>`;
+  return [{list:H.bosses.map(b=>({k:(b.n+" "+b.kinds.map(k=>KN[k]).join(" ")+" "+b.maps.join(" ")+" "+b.groups.map(g=>g.items.map(d=>d.n).join(" ")).join(" ")).toLowerCase(),h:`<article class="gi hb"><header class="gh">${SP("mons",b.i,72,b.n)}<div><h3>${b.card?`<button type="button" class="wtxt" data-card="${esc(b.n)}" title="ดูการ์ดบอสตัวนี้">${esc(b.n)}</button>`:esc(b.n)}</h3>${b.card?`<span class="sub">ดรอปการ์ดวิชา ${b.id.startsWith("sb_")?"3%":"2%"} · กดชื่อบอสเพื่อดูการ์ด</span>`:""}<span class="sub">${b.lv?`Lv ${b.lv} · `:""}${b.kinds.map(k=>KN[k]).join(" · ")}${b.respawn?` · เกิดใหม่ทุก ${Math.round(b.respawn/60)} นาที`:""}</span>${b.maps.length?`<span class="sub">อยู่ที่ ${esc(b.maps[0])}${b.maps.length>1?` และอีก ${b.maps.length-1} แมพ`:""}</span>`:""}${b.el?`<span class="sub">${ELI(b.el,14)} ธาตุ${esc(ELN[b.el]||b.el)}</span>${b.weak.length?`<span class="hweak">ตีด้วย ${b.weak.map(e=>`${ELI(e,14)}${esc(ELN[e]||e)}`).join(" ")} แรงสุด</span>`:""}`:""}</div></header>${b.groups.length?`<details class="hbd"><summary>ดูของดรอป (${b.groups.map(g=>g.t+" "+g.n).join(" · ")})</summary>${b.maps.length>1?`<p class="sub">อยู่ที่: ${b.maps.map(esc).join(" · ")}</p>`:""}`+b.groups.map(g=>`<div class="hgrp"><b>${esc(g.t)} <small class="sub">${g.n} แบบ${g.t==="อาวุธ"&&g.n>10?" (ครบทุกชนิดอาวุธ · สุ่มได้ 1 แบบต่อครั้ง)":""}</small></b><div class="hdrops">${g.items.map(chip).join("")}${g.n>g.items.length?`<small class="sub">+ อีก ${g.n-g.items.length} แบบ</small>`:""}</div></div>`).join("")+`<p class="sub">% = โอกาสดรอปต่อการฆ่า 1 ครั้ง · แตะชื่อของเพื่อดูที่ได้อื่น ๆ</p></details>`:'<p class="sub">ยังไม่มีข้อมูลของดรอป</p>'}</article>`}))}]}
+ if(v==="pets"){const P=H.pet,order=["mystic","legendary","epic","rare","uncommon","common"];const pk=t=>{const x=P.perks[t];return x[1]?`เดินเร็ว +${x[0]}% · เก็บของระยะ ${x[1]} · พัก ${x[2]} วิ ระหว่างเก็บ`:"ไม่เก็บของให้ ไม่เดินเร็ว (แค่ตามตัว)"};
+  const info=`<article class="gi petinfo"><h3>สัตว์เลี้ยงช่วยอะไร</h3><p>ยังคงไม่เพิ่ม ATK, HP หรือสเตตัสใด ๆ โดยตรง แต่ตอนนี้มีแถวออปชันแล้ว · ช่วยแค่ <b>เดินเร็วขึ้น</b> และ <b>เก็บของที่ดรอปให้</b> (ระดับ "ไม่ธรรมดา" ขึ้นไป)</p><div class="tbl"><table class="pett"><thead><tr><th>ระดับ</th><th>เดินเร็ว</th><th>เก็บของได้ไกล</th><th>พักระหว่างเก็บ</th><th>เก็บครั้งละ</th><th>ช่องออปชัน</th><th>โอกาสสุ่มได้</th></tr></thead><tbody>${order.map(t=>`<tr><th style="color:${PETT[t][1]}">${PETT[t][0]}</th><td class="mono">${P.perks[t][0]?"+"+P.perks[t][0]+"%":"-"}</td><td class="mono">${P.perks[t][1]||"-"}</td><td class="mono">${P.perks[t][2]?P.perks[t][2]+" วิ":"-"}</td><td class="mono">${P.pick&&P.pick[t]!=null?P.pick[t]:"-"}</td><td class="mono">${P.slots&&P.slots[t]!=null?P.slots[t]:"-"}</td><td class="mono">${P.gacha.rates[t]}%</td></tr>`).join("")}</tbody></table></div>
+   <h3>ได้มายังไง</h3><ul class="petway"><li>${esc(P.free)}</li><li>สุ่ม 1 ครั้ง ${P.gacha.one} ${P.gacha.cur} · 10 ครั้ง ${P.gacha.ten} (10 ครั้งได้อย่างน้อยระดับหายาก 1 ตัว)</li><li>สุ่มครบ ${P.gacha.pity} ครั้งโดยไม่ได้ระดับตำนาน ครั้งถัดไปได้ตำนานแน่นอน</li><li>สุ่มทุกครั้งได้ดาว 1 ดวง · ได้ตัวซ้ำได้ดาวเพิ่ม (ตำนาน 20 · ลี้ลับ 40) · ครบ ${P.gacha.starPick} ดาว แลกระดับมหากาพย์ที่อยากได้ 1 ตัว</li>${P.fuse.map(f=>`<li>รวมระดับ${PETT[f.from][0]} ${f.n} ตัว + ${Number(f.coins).toLocaleString()} เหรียญ เป็นระดับ${PETT[f.to][0]} 1 ตัว (สำเร็จ ${f.ok}%${f.fail?` · พลาดคืน ${f.fail} ดาว`:""})</li>`).join("")}<li>หินออปชันสัตว์เลี้ยงสุ่มแถวออปชันได้ · มีออปชันอุปกรณ์สึกช้าลง (ลดการสึกและค่าซ่อมสูงสุด 10%)</li><li>ตัวที่เช่ามา ความสามารถเท่าระดับหายาก</li></ul><p class="sub">หน้าตาต่างกัน แต่ระดับเดียวกันความสามารถเท่ากันทุกตัว เลือกตัวที่ชอบได้เลย</p></article>`;
+  return [{list:[{k:"สัตว์เลี้ยง ช่วยอะไร",h:info}]},...order.filter(t=>G.pets.some(p=>p.t===t)).map(t=>({t:PETT[t][0]+" — "+pk(t),c2:PETT[t][1],list:G.pets.filter(p=>p.t===t).map(p=>({k:(p.n+" "+PETT[t][0]).toLowerCase(),h:`<article class="gi gp" style="--c:${PETT[t][1]}">${SP("pets",p.i,96,p.n)}<h3>${esc(p.n)}</h3><span class="tierb">${PETT[t][0]}</span>${p.id==="ink"?`<p class="sub">ได้ฟรี · เท่าระดับมหากาพย์</p>`:""}</article>`}))}))]}
+ return [];
+}
+let ELSEL=null;
+function elPick(){const E=G.el;if(ELSEL==null)return '<p class="sub" style="margin:6px 0 0">แตะธาตุของมอนที่จะตี แล้วจะบอกว่าควรตีด้วยธาตุอะไร</p>';const k=E.indexOf(ELSEL);const rows=E.map((a,i)=>[a,G.et[i][k]]).sort((x,y)=>y[1]-x[1]);const up=rows.filter(r=>r[1]>100),ok=rows.filter(r=>r[1]===100),dn=rows.filter(r=>r[1]<100);const L=(a,c)=>a.map(([e,v])=>`<span class="elr ${c}">${ELI(e,18)}${esc(ELN[e]||e)} <b class="mono">${v}%</b></span>`).join("");
+ return `<div class="elans"><p><b>มอนธาตุ${esc(ELN[ELSEL]||ELSEL)}</b> — ${up.length?`ตีด้วย ${L(up,"up")} แรงสุด`:"ไม่มีธาตุไหนตีแรงกว่าปกติ ใช้ธาตุที่ได้ 100% ได้เลย"}</p>${dn.length?`<p>อย่าตีด้วย ${L(dn,"dn")}</p>`:""}<p class="sub">ธาตุที่เหลือได้ 100% (ปกติ) · ธาตุของเรามาจากอาวุธ สกิล หรือของที่ใส่ธาตุ</p></div>`}
+function elTable(){const E=G.el;return `<div class="elpick" role="group" aria-label="ธาตุของมอน"><b>มอนธาตุอะไร?</b> ${E.map(e=>`<button type="button" class="chip" data-elm="${e}" aria-pressed="${e===ELSEL}">${ELI(e,16)}${esc(ELN[e]||e)}</button>`).join("")}</div><div id="elans">${elPick()}</div><details class="gd"><summary><b>ตารางธาตุทั้งหมด</b><span>ทุกธาตุเทียบกัน</span></summary><p class="sub" style="margin:0 0 8px">ช่องสีเขียว = ตีเข้าแรง · ช่องสีแดง = ตีเข้าเบา · ตัวเลขคือ % ดาเมจ · ตารางเลื่อนซ้าย–ขวาได้</p><div class="etab"><table><thead><tr><th>เราตี ↓ / มอน →</th>${E.map(e=>`<th><span class="elh">${ELI(e,22)}<span style="color:${elc(e)}">${ELN[e]||e}</span></span></th>`).join("")}</tr></thead><tbody>${E.map((a,i)=>`<tr><th><span class="elh row">${ELI(a,22)}<span style="color:${elc(a)}">${ELN[a]||a}</span></span></th>${E.map((b,k)=>{const v=G.et[i][k];const cls=v>100?"up":v<100?"dn":"";return `<td class="${cls}">${v}</td>`}).join("")}</tr>`).join("")}</tbody></table></div></details>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-elm]");if(!b)return;ELSEL=b.dataset.elm;document.querySelectorAll("[data-elm]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.elm===ELSEL));const a=document.getElementById("elans");if(a)a.innerHTML=elPick()});
+let SRC=null,WF="all",WN=60,H=null;
+const GEARHTML="<div class=\"gearpg\">\n<article class=\"gi gq\"><h3>อัปของ ทำตามนี้</h3><ol class=\"gsteps\">\n<li><b>ตีบวกถึง +5 ได้เลย</b> ตีที่ป๋าหมูหริ่ง (เตาตีเหล็กในค่าย) · +1 ถึง +8 ถ้าพลาด ของไม่แตก ไม่ลดขั้น เสียแค่เงินกับวัสดุรอบนั้น</li>\n<li><b>+6 ถึง +8 ตีเฉพาะของที่จะใช้นาน</b> โอกาสเหลือ 30% → 15% (ของเกรด 1) และต้องใช้น้ำมันชุบเพิ่ม</li>\n<li><b>+9 และ +10 ต้องมีหินกันแตก</b> พลาดแล้วของแตกหายได้ (+9: 25% · +10: 40% ของครั้งที่พลาด) · เปิดใช้หินกันแตกในหน้าตีบวก และถอดของออกก่อน</li>\n<li><b>ออฟ: เก็บแถวที่เป็น \"เทพ\" หรือ \"ตัน\"</b> แถวธรรมดาค่อยเปลี่ยนด้วยหินออฟ (เลือกชนิดออฟเองได้ แต่ขั้นสุ่ม) · ล็อกแถวที่ดีไว้ก่อนทุกครั้ง · มีโอกาสพลาด 20%</li>\n<li><b>ขัดเกรดเพื่อให้ออฟขึ้นขั้น</b> ทุกเกรดทำให้แถวออฟดีขึ้น (ไม่เพิ่มแถว) · ตั้งแต่ \"วาว\" ขึ้นไป ถ้าพลาดอาจตกเกรด ใช้ตราผนึกเกรดกันไว้</li>\n</ol><p class=\"sub\">ตัวเลขของซีซัน 2 · ออฟที่ควรหาของแต่ละสาย ดูในหน้าอาชีพ › สายเล่น › อาวุธ/ชุดเกราะ</p></article>\n\n<details class=\"gd\"><summary><b>ตีบวก (+1 ถึง +10)</b><span>โอกาสสำเร็จ · ราคา · วัสดุ · ได้อะไร</span></summary>\n<p><b>ของเราเป็นเกรดไหน:</b> ดูจากเลเวลที่ต้องใช้ของ Lv 1–25 = เกรด 1 · 26–50 = เกรด 2 · 51–75 = เกรด 3 · 76–99 = เกรด 4</p>\n<p><b>+1 ได้อะไร:</b> อาวุธ ATK +4% ต่อขั้น (+10 = +40%) · เสื้อ หมวก เครื่องประดับ HP +0.5% ต่อขั้น และ DEF +1 ทุก 2 ขั้น (ชุดผ้าเวทได้ MDEF แทน) · ความทนทานหมด โบนัสตีบวกเหลือครึ่งเดียว</p>\n<div class=\"tbl\"><table class=\"gtab\"><thead><tr><th>ขั้น</th><th>เกรด 1</th><th>เกรด 2</th><th>เกรด 3</th><th>เกรด 4</th><th>ถ้าพลาด</th></tr></thead><tbody><tr><th>+1</th><td class=\"mono\">80%<small>180</small></td><td class=\"mono\">75%<small>720</small></td><td class=\"mono\">70%<small>1,600</small></td><td class=\"mono\">65%<small>3,000</small></td><td>พลาดไม่เสียของ</td></tr><tr><th>+2</th><td class=\"mono\">70%<small>546</small></td><td class=\"mono\">65%<small>2,183</small></td><td class=\"mono\">60%<small>4,850</small></td><td class=\"mono\">55%<small>9,094</small></td><td>พลาดไม่เสียของ</td></tr><tr><th>+3</th><td class=\"mono\">60%<small>1,044</small></td><td class=\"mono\">55%<small>4,176</small></td><td class=\"mono\">50%<small>9,279</small></td><td class=\"mono\">45%<small>17,399</small></td><td>พลาดไม่เสียของ</td></tr><tr><th>+4</th><td class=\"mono\">50%<small>1,654</small></td><td class=\"mono\">45%<small>6,617</small></td><td class=\"mono\">40%<small>14,703</small></td><td class=\"mono\">35%<small>27,569</small></td><td>พลาดไม่เสียของ</td></tr><tr><th>+5</th><td class=\"mono\">40%<small>2,364</small></td><td class=\"mono\">35%<small>9,456</small></td><td class=\"mono\">30%<small>21,012</small></td><td class=\"mono\">25%<small>39,398</small></td><td>พลาดไม่เสียของ</td></tr><tr><th>+6</th><td class=\"mono\">30%<small>6,329</small></td><td class=\"mono\">25%<small>25,317</small></td><td class=\"mono\">22%<small>56,259</small></td><td class=\"mono\">18%<small>105,486</small></td><td>พลาดไม่เสียของ</td></tr><tr><th>+7</th><td class=\"mono\">22%<small>8,100</small></td><td class=\"mono\">18%<small>32,398</small></td><td class=\"mono\">15%<small>71,996</small></td><td class=\"mono\">12%<small>134,992</small></td><td>พลาดไม่เสียของ</td></tr><tr><th>+8</th><td class=\"mono\">15%<small>10,029</small></td><td class=\"mono\">12%<small>40,115</small></td><td class=\"mono\">10%<small>89,144</small></td><td class=\"mono\">8%<small>167,146</small></td><td>พลาดไม่เสียของ</td></tr><tr><th>+9</th><td class=\"mono\">10%<small>12,109</small></td><td class=\"mono\">8%<small>48,434</small></td><td class=\"mono\">6%<small>107,631</small></td><td class=\"mono\">5%<small>201,808</small></td><td class=\"warnc\">พลาดแล้วแตก 25% · ที่เหลือลด 1 ขั้น</td></tr><tr><th>+10</th><td class=\"mono\">5%<small>14,332</small></td><td class=\"mono\">4%<small>57,327</small></td><td class=\"mono\">3%<small>127,394</small></td><td class=\"mono\">2%<small>238,864</small></td><td class=\"warnc\">พลาดแล้วแตก 40% · ที่เหลือลด 1 ขั้น</td></tr></tbody></table></div>\n<p class=\"sub\">ตัวบน = โอกาสสำเร็จ · ตัวล่าง = เหรียญต่อการตี 1 ครั้ง (เสียทุกครั้งไม่ว่าสำเร็จหรือพลาด) · ไม่มีขั้นที่ปลอดภัย 100% และไม่มีระบบการันตี</p>\n<p><b>วัสดุ (ใช้ตามชนิดของ):</b> อาวุธเหล็ก/เกราะหนัก ใช้แท่งเหล็ก → แท่งเงิน → แท่งเงินจันทร์ → แท่งดาว (เกรด 1→4) · ธนู/อาวุธไม้ ใช้แผ่นไม้สน → หลิว → เงิน → โบราณ · คทา ออร์บ ตะเกียง ใช้ควอตซ์ → อำพัน → ผลึกวิญญาณ → ออบซิเดียน (เจียระไน) · ชุดผ้า หมวก ใช้ผ้าฝ้าย → ลินิน → ไหมดอกจันทร์ → ไหมราตรี</p>\n<p><b>จำนวน:</b> อาวุธ = ฐาน × ขั้น (เช่น ดาบเกรด 1: +1 ใช้ 12 แท่ง · +10 ใช้ 120 แท่ง) · ชุด = ฐาน × ครึ่งขั้นปัดขึ้น (+1 กับ +2 ใช้เท่ากัน) · ตั้งแต่ +5 ใช้น้ำมันชุบเพิ่ม 3 ขวด (+5 ถึง +7) และ 6 ขวด (+8 ถึง +10) · แท่งโลหะได้จากหลอมแร่ (แร่ 3 + ถ่าน 1)</p>\n<p><b>ค่าเฉลี่ยที่ต้องเตรียม (เหรียญอย่างเดียว ไม่รวมวัสดุ):</b> ถึง +5 ≈ 12k / 54k / 136k / 296k · ถึง +8 ≈ 137k / 669k / 1.76M / 4.1M · ถึง +10 ≈ 544k / 2.7M / 7.8M / 20.1M (เกรด 1 / 2 / 3 / 4)</p>\n<p><b>หินกันแตก:</b> ใช้ได้เฉพาะ +9 และ +10 · เป็นปุ่มเปิด/ปิด · ถูกใช้เฉพาะตอนที่มันช่วยให้ของไม่แตก (สำเร็จไม่เสียหิน) · ได้จากบอส 4% แลกด้วยเมล็ดราก หรือร้านไอเท็ม</p>\n</details>\n\n<details class=\"gd\"><summary><b>ออฟ (แถวออปชันบนของ)</b><span>มีได้กี่แถว · ขั้นออฟ · ค่าที่เป็นไปได้</span></summary>\n<p><b>จำนวนแถว:</b> อาวุธ 2 แถว · อาวุธบอส/ตำนาน 3 แถว · ชิ้นอื่นทุกชิ้น 1 แถว · ของดรอปมีโอกาส 5% ได้แถวเพิ่ม · <b>สูงสุด 4 แถว</b> · ออฟชนิดเดียวกันซ้ำได้ไม่เกิน 2 แถว</p>\n<p><b>เลือกเองไม่ได้ว่าจะมีกี่แถว</b> ยกเว้นใช้หินเจาะออฟเพิ่มทีละ 1 แถว (ชนิดสุ่ม) · ราคา 6,000,000 เหรียญ + หินเจาะ 1 ก้อน · ไม่มีพลาด</p>\n<p><b>ขั้นของแต่ละแถว:</b> <span class=\"t0\">◆ ธรรมดา</span> 60% · <span class=\"t1\">◆ ดี</span> 30% · <span class=\"t2\">◆ เทพ</span> 10% · <span class=\"t3\">◆ พิเศษ</span> = แถวพิเศษ \"ไม่ติดสถานะ X\" (ชุด) หรือ \"ตี X% ร่ายเวท\" (อาวุธ) ได้เฉพาะของดรอป โอกาส 3% ต่อแถว มีได้ชิ้นละ 1 แถว · คำว่า \"ตัน\" = ค่าถึงสูงสุดของออฟชนิดนั้นแล้ว</p>\n<div class=\"tbl\"><table class=\"gtab\"><thead><tr><th>ออฟ</th><th>ใส่ช่องไหน</th><th>ธรรมดา</th><th>ดี</th><th>เทพ</th></tr></thead><tbody>\n<tr><th>พลังโจมตี (ATK%)</th><td>อาวุธ</td><td>1–2</td><td>2–3</td><td>3–4</td></tr>\n<tr><th>MATK%</th><td>อาวุธ</td><td>1–2</td><td>2–3</td><td>3–4</td></tr>\n<tr><th>คริติคอล</th><td>อาวุธ</td><td>2</td><td>3</td><td>4</td></tr>\n<tr><th>คริแรง</th><td>อาวุธ</td><td>2–3</td><td>4–5</td><td>6–8</td></tr>\n<tr><th>ตีเร็ว</th><td>อาวุธ</td><td>2–3</td><td>4–5</td><td>5–6</td></tr>\n<tr><th>เจาะเกราะ / เจาะเวท</th><td>อาวุธ</td><td>2–3</td><td>3–5</td><td>5–6</td></tr>\n<tr><th>แรงกับบอส</th><td>อาวุธ</td><td>2–3</td><td>3–5</td><td>5–6</td></tr>\n<tr><th>แรงกับเผ่า / ธาตุ</th><td>อาวุธ</td><td>3–4</td><td>5–6</td><td>7–8</td></tr>\n<tr><th>สกิล (ระบุชื่อ) แรงขึ้น</th><td>อาวุธ</td><td>3–4</td><td>5–6</td><td>7–8</td></tr>\n<tr><th>ธาตุแรงขึ้น</th><td>อาวุธ</td><td>2</td><td>3–4</td><td>4–5</td></tr>\n<tr><th>ร่ายไว · ดีเลย์หลังร่าย · ประหยัด SP</th><td>อาวุธ เครื่องประดับ</td><td>1–2</td><td>2–3</td><td>4</td></tr>\n<tr><th>คูลดาวน์</th><td>อาวุธ เครื่องประดับ</td><td>1</td><td>2</td><td>3</td></tr>\n<tr><th>สเตตัส (STR…LUK)</th><td>ทุกช่อง</td><td>1</td><td>2</td><td>2–3</td></tr>\n<tr><th>HP% / SP%</th><td>ชุด หมวก เครื่องประดับ</td><td>1–2</td><td>2</td><td>3</td></tr>\n<tr><th>ต้านธาตุ</th><td>ชุด หมวก เครื่องประดับ</td><td>2–3</td><td>4–5</td><td>5–6</td></tr>\n<tr><th>ต้านสถานะ</th><td>ชุด หมวก เครื่องประดับ</td><td>3–4</td><td>5–6</td><td>7–8</td></tr>\n<tr><th>ต้านบอส</th><td>ชุด เครื่องประดับ</td><td>1–2</td><td>3</td><td>4</td></tr>\n<tr><th>ต้านประชิด</th><td>ชุด</td><td>1–2</td><td>3</td><td>4</td></tr>\n<tr><th>FLEE (หลบ)</th><td>ชุด หมวก เครื่องประดับ</td><td>2–3</td><td>3–4</td><td>5–6</td></tr>\n<tr><th>รับฮีล · ฟื้น HP/SP</th><td>ชุด เครื่องประดับ</td><td>2–3</td><td>3–4</td><td>5</td></tr>\n</tbody></table></div>\n<p class=\"sub\">หน่วยเป็น % ยกเว้นสเตตัสเป็นแต้ม · ออฟสเตตัสบนชุดรวมกันได้ไม่เกิน 10 ต่อค่า · ร่ายไวรวมสูงสุด 30% · คูลดาวน์ 60% · ประหยัด SP 70%</p>\n</details>\n\n<details class=\"gd\"><summary><b>เปลี่ยนออฟ (หินออฟ)</b><span>เลือกชนิดเอง · ล็อกแถว · ราคา</span></summary>\n<p>ทำที่ป๋าหมูหริ่ง (เตาตีเหล็ก กด B) แท็บ \"อาวุธของฉัน\" ใช้ได้กับทุกชิ้นที่มีออฟ · <b>เลือกชนิดออฟของแต่ละแถวที่ไม่ล็อกได้เอง</b> แต่ขั้น (ธรรมดา/ดี/เทพ) สุ่มใหม่ 60/30/10 · <b>พลาด 20%</b> เสียหินและเงิน ออฟเดิมไม่เปลี่ยน</p>\n<div class=\"tbl\"><table class=\"gtab\"><thead><tr><th>ล็อกไว้</th><th>หินออฟ</th><th>เหรียญ</th></tr></thead><tbody>\n<tr><th>0 แถว</th><td>2</td><td>30,000</td></tr><tr><th>1 แถว</th><td>4</td><td>45,000</td></tr><tr><th>2 แถว</th><td>6</td><td>75,000</td></tr><tr><th>3 แถว</th><td>8</td><td>120,000</td></tr>\n</tbody></table></div>\n<p><b>อย่าใช้หินกับแถวเทพ</b> (สุ่มใหม่ได้เทพแค่ 10%) · ล็อกได้มากสุด จำนวนแถว − 1 (ไม่เกิน 3) · หินออฟได้จากบอส 8% หีบ 1.5% มอน 0.01% และหินผูกตัวจากภารกิจมือใหม่ เช็กอิน หีบรายสัปดาห์</p>\n</details>\n\n<details class=\"gd\"><summary><b>ขัดเกรด (สีของของ)</b><span>ด้าน → เงา → วาว → แวววาว → เจิดจ้า → ราตรี</span></summary>\n<div class=\"tbl\"><table class=\"gtab\"><thead><tr><th>เกรดสี</th><th>ได้อะไร</th><th>โอกาสขัดขึ้น</th><th>หินขัดเกรด</th></tr></thead><tbody>\n<tr><th>เงา</th><td>อย่างน้อย 1 แถวเป็น \"ดี\"</td><td>90%</td><td>3</td></tr>\n<tr><th>วาว</th><td>ทุกแถว \"ดี\" ขึ้นไป</td><td>70%</td><td>5</td></tr>\n<tr><th>แวววาว</th><td>1 แถว \"เทพ\" ที่เหลือ \"ดี\"</td><td>45%</td><td>8</td></tr>\n<tr><th>เจิดจ้า</th><td>2 แถว \"เทพ\" + แถวเทพค่าเต็ม</td><td>20%</td><td>12</td></tr>\n<tr><th>ราตรี</th><td>ทุกแถว \"เทพ\" ค่าเต็ม + กลางคืน ATK/MATK +8% (อาวุธ) หรือรับดาเมจ −3% (ชุด)</td><td>8%</td><td>18 + แก่นราตรี 1</td></tr>\n</tbody></table></div>\n<p>ราคาเหรียญต่อครั้ง (เกรดของ 1 / 2 / 3 / 4): ขั้นแรก 10k / 30k / 80k / 160k ไปจนขั้นสุดท้าย 80k / 240k / 640k / 1.28M · <b>ตั้งแต่วาวขึ้นไป พลาดแล้ว 50% ตกเกรด 1 ขั้น</b> · ตราผนึกเกรด (บอส 2%) กันตกเกรด ใช้เฉพาะตอนที่ช่วย</p>\n<p class=\"sub\">ขัดเกรดไม่เพิ่มจำนวนแถว · หินออฟไม่สนเกรดสี (แถวเทพอาจกลับเป็นธรรมดาได้)</p>\n</details>\n\n<details class=\"gd\"><summary><b>ค่าสุ่มของชิ้นนี้ · โชค</b><span>ทำไมของชิ้นเดียวกันค่าไม่เท่ากัน</span></summary>\n<p>ของทุกชิ้นที่ดรอปหรือคราฟต์ สุ่มค่าของตัวเองตอนได้มา: สเตตัสหลัก ±25% (อย่างน้อย ±1) · HP SP DEF MDEF HIT FLEE ±20% · ค่าเป็น % ±20% · ดาเมจอาวุธ ×90–110% · ในวงเล็บคือค่าต่ำสุด–สูงสุดที่สุ่มได้ (ไม่รวมตีบวก) · ค่ากลาง ๆ ออกบ่อย ค่าสุดขอบออกยาก</p>\n<p><b>โชค</b> คือป้ายบอกเฉย ๆ ว่าสุ่มได้ดีแค่ไหน: <b>บ๊วย</b> (ต่ำ) · <b>กลาง</b> · <b>ท็อป</b> (สูง) ตัวป้ายเองไม่มีผล แต่ค่าที่สุ่มได้มีผลจริง ชิ้นโชคท็อปจึงได้สเตตัสพื้นฐาน (INT DEX HP DEF ฯลฯ) สูงกว่าชิ้นเดียวกันที่บ๊วย · <b>ตอนซื้อในตลาด ดูป้ายโชคกับตัวเลขในวงเล็บก่อน ราคาใกล้กันเลือกท็อป</b> · ยังไม่พบวิธีสุ่มค่านี้ใหม่ ถ้าได้ท็อปเก็บไว้</p>\n</details>\n\n<details class=\"gd\"><summary><b>อื่น ๆ ที่ทำให้ของแรงขึ้น</b><span>ชุด · อาวุธบอส · ของแปดเปื้อน</span></summary>\n<p><b>ชุด:</b> ใส่เสื้อ+กางเกง ได้โบนัส 2 ชิ้น · ใส่เครื่องประดับของชุดเพิ่ม ได้โบนัส 3 ชิ้น · ทุกชุดมีความสามารถพิเศษอีก 1 อย่าง · <b>ใส่ชุดคลุม (ช่องชุดคลุม) แล้วโบนัสชุดหายทันที</b> ส่วนช่องผ้าคลุมใส่ได้ไม่กระทบ</p>\n<p><b>ซื้อแทนสุ่ม:</b> อยากได้ออฟแบบไหน ลองหาชิ้นเดิมที่มีออฟนั้นในตลาดก่อน (กดแถวในตลาดดูออฟทุกชิ้น) มักถูกกว่าใช้หินออฟ (2–8 ก้อน + 30k–120k และพลาด 20%) · เจาะออฟเพิ่มแถวใช้ 6,000,000 เหรียญ + หินเจาะ 1 ก้อน และชนิดออฟสุ่ม</p>\n<p><b>ประเภทอาวุธ:</b> A ไม่เพิ่มสกิล (ATK สูงสุด) · B เพิ่ม 1 สกิล +15% · C +10% และคูลดาวน์ −15% · D อาวุธบอส +25% และร่าย/คูลดาวน์ −20% (เริ่มมีออฟ 3 แถว) · ตำนาน เพิ่ม 2 สกิล +30% / +20%</p>\n<p><b>ของแปดเปื้อน ☾</b> (ประมาณ 1 ใน 50): มีข้อดีคู่ข้อเสีย เช่น แก้ว ดาเมจ +35% แต่รับดาเมจ +25% · ล้างได้ด้วยน้ำค้างจันทร์ ที่ป๋าหมูหริ่ง · ของแสงจันทร์ ✦ (1 ใน 200) ค่าเท่าเดิมแต่ขายได้ 3 เท่า</p>\n</details>\n\n<article class=\"gi\"><h3>สมุดสะสม · สมุดมอน (กด J) - แต้มสเตตัสฟรี</h3><ol class=\"gsteps\">\n<li><b>บันทึกทันทีเมื่อเข้ากระเป๋า:</b> ไอเทมสวมใส่ทุกชิ้นลงสมุดทันที ไม่ต้องกดใส่และไม่ต้องเก็บไว้ ขายทิ้งได้เลย · แชร์ร่วมกันทั้งไอดี (ออนไลน์ยังไม่ยืนยัน ตัวเกมระบุว่าสมุดจะอยู่กับตัวละครที่เหลือเมื่อลบตัวละคร)</li>\n<li><b>แต้มสเตตัสฟรี:</b> ทุก ๆ 100 ชนิดไอเทมที่บันทึกในสมุด = ได้รับแต้มสเตตัสฟรี +1 แต้มถาวร</li>\n<li><b>โบนัสพลังโจมตีอาวุธ:</b> สะสมอาวุธชนิดเดียวกันครบ 10 / 20 / 30 / 40 ชนิด = ATK +1 / 2 / 3 / 5% เมื่อถืออาวุธชนิดนั้น</li>\n<li><b>โบนัสตารางดรอปมอนทั่วไป:</b> เก็บของครบตาราง = ตีตัวนั้นแรงขึ้น +3% · อัปเกรดเต็ม ★★★ ครบทุกชิ้น = เพิ่มเป็น +6% (ตารางดรอปของบอสไม่มีโบนัสความแรงนี้)</li>\n<li><b>ระดับดาว:</b> ชิ้นแรก = ★ · 3 ชิ้น = ★★ · 10 ชิ้น = ★★★ (ใช้ของซ้ำในตัวและของจะหายไป) · ระวังปุ่ม \"ลงดาวทั้งหมด\" จะกินของสำรองในกระเป๋าจนหมด</li>\n<li><b>สมุดมอน (ฆ่าครบได้บัฟ):</b> ฆ่าครบ 100 ตัว = เห็นของดรอป · 1,000 ตัว = เห็น % ดรอป · 10,000 ตัว = ตีมันแรงขึ้น +2% (รวมกับของ ★★★ ครบ = สูงสุด +8% ต่อมอนตัวนั้น)</li>\n<li><b>ของที่ไม่นับลงสมุด:</b> ชุดปราการ, อุปกรณ์เริ่มต้นประจำอาชีพ, และโล่ทั่วไปที่ดรอปเป็นชิ้นส่วนตั้งแต่วันที่ 26 พ.ย.</li>\n<li><b>วิธีเก็บให้คุ้มที่สุด:</b> เก็บไอเทมทุกอย่างให้ผ่านเข้ากระเป๋าอย่างละ 1 ชิ้นแล้วขายทิ้งได้เลย · อย่าเปลืองของซ้ำไปกับการลงดาว ยกเว้นมอนทั่วไปที่เราฟาร์มเป็นหลัก</li>\n</ol></article>\n</div>";
+const PATCHHTML="<div class=\"gearpg\">\n<section class=\"gearpg\" data-build=\"0.3.146\">\n<article class=\"gi gq\"><h3>อัปเดต 0.3.146 <small>28 พ.ย. 2026</small></h3><p class=\"sub\">สรุปสิ่งที่เกมเปลี่ยนจากเวอร์ชัน 0.3.145 · เวอร์ชันใหม่จะเพิ่มไว้ด้านบนสุด</p></article>\n\n<article class=\"gi\"><h3>บิชอป</h3><ul class=\"petway\">\n<li>บัฟปาร์ตี้ส่งถึงเฉพาะเพื่อนในระยะ 700 (ขยายจาก 520 เมื่อ 27 พ.ย.) ได้แก่ พิธีเร่งเวท, พรทะลวงเกราะ, เพลงสวดศึก, เร่งร่ายเวท, แสงนำโชค, พรคุ้มกาย และเกราะศักดิ์สิทธิ์ · พรทั่วทัพกับบทเพลงเท้าไวไกล 800 · ฮีลกับปาฏิหาริย์ 520</li>\n<li>เพื่อนที่รับบัฟปาร์ตี้ซึ่งจำกัดชนิดอาวุธ (เช่น เพลงสวดศึก ที่ผู้ร่ายต้องถือกระบองหรือคัมภีร์) เปลี่ยนอาวุธแล้วบัฟไม่หลุด เงื่อนไขอาวุธตรวจเฉพาะผู้ร่ายเท่านั้น</li>\n</ul></article>\n\n<article class=\"gi\"><h3>รูน</h3><ul class=\"petway\">\n<li><b>รูนแบ่งปัน</b> เปลี่ยนผลใหม่: เพื่อนในปาร์ตี้รอบตัว 20 วินาที ตีแรงขึ้น 10% / 13% / 16% และโดนเบาลง 10% / 13% / 16% (ขั้น 1 / 2 / 3 · มีบัฟแบบเดียวกันที่แรงกว่าอยู่แล้วจะไม่เพิ่ม)</li>\n<li>เพิ่มรูนใหม่ 17 แบบ แบ่งเป็น 3 กลุ่ม:</li>\n<li><b>รูนสกิลลูกยิง 5 แบบ</b> (ดรอปจากมอนสายยิง สายแตกตัว และสายคลื่น ไม่ดรอปจากบอส): รูนเล็งไกล, รูนรวมยิง, รูนแตกปลาย, รูนวกกลับ, รูนชิ่งรัว</li>\n<li><b>รูนตีปกติ 6 แบบ</b> (ดรอปจากมอนตัวเก่งเท่านั้น): รูนเร่งจังหวะ, รูนบาดลึก, รูนกระเซ็น, รูนสะสมพลัง, รูนจังหวะสกิล, รูนดูดชีพ</li>\n<li><b>รูนดันเจียนรายวัน 6 แบบ</b> (ดรอปในโพรงเนื้อหนาม — มอน 0.5% / 0.75% / 1% และบอส 20% / 30% / 50% ตามระดับง่าย/ปกติ/ยาก): รูนหนามปัก, รูนกรีดลึก, รูนแผลระเบิด, รูนเลือดลาม, รูนดูดแผล, รูนหนามคลุม</li>\n<li>การตีปกติมีช่องใส่รูน 3 ช่อง ปลดล็อกที่เลเวล 40, 70 และ 90</li>\n<li>รูนลดคูลดาวน์เมื่อใช้กับสกิลที่มีหลอดร่าย จะลดเฉพาะเวลาคูลดาวน์ที่เหลือหลังร่ายเสร็จ ไม่ลดเวลาร่าย</li>\n</ul></article>\n\n<article class=\"gi\"><h3>ของดรอป</h3><ul class=\"petway\">\n<li><b>โล่ไม้กลม</b> ไม่ดรอปจากมอนอีกต่อไป (เอาออกจากทหารโครงกระดูก, ปูลำธารก้ามโต, ปูหินโล่ใหญ่ และทหารเกราะสนิมทั้ง 2 ร่าง)</li>\n<li><b>ชุดนักเดินเรือ</b> ย้ายจากอีกาเงา ไปดรอปจาก <b>นกแร้งหิน</b> (เสื้อ กางเกง รองเท้า 15% · เครื่องประดับ 5%)</li>\n<li><b>ชุดรูน</b> ย้ายจากกวางไร้แสง ไปดรอปจาก <b>โกเลมผลึกแตกตัว</b> (เสื้อ กางเกง รองเท้า 15% · เครื่องประดับ 5%)</li>\n<li><b>ชุดบอสเนื้อเรื่อง</b> (เสื้อคลุม ผ้าคลุม หมวก) และ <b>เขาบาโฟเมต</b> แลกเปลี่ยน เก็บเข้าคลัง ขายร้าน ตั้งร้านขาย และลงตลาดกลางได้แล้ว</li>\n<li>มอนทั่วไปไม่ดรอปชิ้นส่วนชุดบอสแล้ว ต้องล่าจากบอสเจ้าของชุดโดยตรง</li>\n<li>ยกเลิกโอกาสดรอปของระดับโลกแบบสุ่ม (0.002%) จากมอนเลเวล 90 ขึ้นไป</li>\n</ul></article>\n\n<article class=\"gi\"><h3>มอน</h3><ul class=\"petway\">\n<li>มอน 108 ตัวได้รับเลือด (HP) เพิ่มขึ้น +10% ถึง +40% โดยมอนในโซนลึกเพิ่มมากที่สุด</li>\n<li>เพิ่มป้ายบอกขนาดมอนบนหลอดเลือด แบ่งเป็น <b>ตัวเล็ก</b> (รัศมีไม่เกิน 22), <b>ตัวกลาง</b> (รัศมีมากกว่า 22 ถึงน้อยกว่า 34) และ <b>ตัวใหญ่</b> (รัศมีตั้งแต่ 34 ขึ้นไป หรือบอสทุกตัว)</li>\n<li>มอนตัวเก่งในชั้นรากมีขนาดตัวใหญ่ขึ้น 1.3 เท่า</li>\n</ul></article>\n\n<article class=\"gi\"><h3>ธาตุพิษ</h3><ul class=\"petway\">\n<li>การโจมตีธาตุพิษมีโอกาสทำให้ติดสถานะพิษ: สกิล 20% และตีปกติ 10%</li>\n<li>สถานะพิษทำดาเมจ 25% ของค่า ATK หรือ MATK ตัวที่สูงกว่า ทุก 0.5 วินาที นาน 6 วินาที</li>\n<li>สถานะพิษจากธาตุพิษติดบอสได้</li>\n</ul></article>\n\n<article class=\"gi\"><h3>สัตว์เลี้ยง</h3><ul class=\"petway\">\n<li><b>ระดับไม่ธรรมดา:</b> เก็บของระยะ 450 (เดิม 225) · พัก 1.0 วิ (เดิม 1.2 วิ) · เดินเร็ว +0.5% · วิ่งเก็บ 550 · เก็บทีละ 1 ชิ้น · ช่องออฟ 1 ช่อง</li>\n<li><b>ระดับหายาก:</b> เก็บของระยะ 600 (เดิม 300) · พัก 0.85 วิ (เดิม 1.0 วิ) · เดินเร็ว +0.7% · วิ่งเก็บ 700 · เก็บทีละ 2 ชิ้น · ช่องออฟ 1 ช่อง</li>\n<li><b>ระดับมหากาพย์:</b> เก็บของระยะ 750 (เดิม 375) · พัก 0.7 วิ (เดิม 0.8 วิ) · เดินเร็ว +1.0% · วิ่งเก็บ 850 · เก็บทีละ 2 ชิ้น · ช่องออฟ 2 ช่อง</li>\n<li><b>ระดับตำนาน:</b> เก็บของระยะ 900 (เดิม 450) · พัก 0.6 วิ · เดินเร็ว +2.0% · วิ่งเก็บ 1,000 · เก็บทีละ 3 ชิ้น · ช่องออฟ 3 ช่อง</li>\n<li><b>ระดับลี้ลับ:</b> เก็บของระยะ 1,300 (เดิม 525) · พัก 0.4 วิ · เดินเร็ว +3.0% · วิ่งเก็บ 1,300 · เก็บทีละ 4 ชิ้น · ช่องออฟ 3 ช่อง</li>\n<li><b>หมึก (ลูกแมวฟรี)</b> ปรับจากระดับมหากาพย์ลงเป็นระดับหายาก (ระยะ 600 · พัก 0.85 วิ · เดินเร็ว +0.7% · เก็บทีละ 2 ชิ้น · ไม่มีช่องออฟ)</li>\n<li><b>รวมสัตว์เลี้ยงได้ทุกระดับ:</b> ธรรมดา 5 ตัว → ไม่ธรรมดา (40,000 เหรียญ · สำเร็จ 80% · พลาดคืน 4 ดาว)</li>\n<li>ไม่ธรรมดา 5 ตัว → หายาก (80,000 เหรียญ · สำเร็จ 80% · พลาดคืน 8 ดาว)</li>\n<li>หายาก 4 ตัว → มหากาพย์ (160,000 เหรียญ · สำเร็จ 80% · พลาดคืน 16 ดาว)</li>\n<li>มหากาพย์ 4 ตัว → ตำนาน (320,000 เหรียญ · สำเร็จ 80% · พลาดคืน 32 ดาว)</li>\n<li>ตำนาน 4 ตัว → ลี้ลับ (1,000,000 เหรียญ · สำเร็จ 100%)</li>\n<li><b>หินออฟสัตว์เลี้ยง:</b> ใช้สุ่มแถวออฟของสัตว์เลี้ยงได้แล้ว (จำนวนช่องตามระดับ)</li>\n<li><b>ออฟอุปกรณ์สึกช้าลง:</b> ลดการสึกหรอของอุปกรณ์และลดค่าซ่อมที่ป๋าหมูหริ่งได้สูงสุด 10%</li>\n</ul></article>\n\n<article class=\"gi\"><h3>ออโต้ / อื่น ๆ</h3><ul class=\"petway\">\n<li><b>วาร์ปหนีอัตโนมัติเมื่อเลือดต่ำ:</b> เพิ่มตัวเลือกให้ใช้ใบวาร์ปกลับค่ายเองเมื่อ HP ลดต่ำกว่าจุดปลอดภัย (ค่าเริ่มต้นปิดไว้)</li>\n<li><b>ต่อบัฟดาบธาตุอัตโนมัติ:</b> เพิ่มตัวเลือกให้กดต่อบัฟเคลือบธาตุอาวุธเองเมื่อคูลดาวน์พร้อม</li>\n<li><b>แก้ค้างในวงวาร์ป:</b> แก้ปัญหาตัวละครเกิดในวงประตูวาร์ปแล้วเดินไม่ออกระหว่างฟาร์มอัตโนมัติ</li>\n<li><b>แยกเลเวลตลาดกับเลเวลแลกเปลี่ยน:</b> เงื่อนไขเลเวลสำหรับการแลกเปลี่ยนตรงระหว่างผู้เล่น แยกออกจากเลเวลใช้งานตั้งร้าน ตลาดกลาง และตลาดแลกเพชรแล้ว</li>\n<li><b>วอร์ล็อค:</b> สกิลเก็บเกี่ยววิญญาณระบุเพดานวิญญาณชัดเจน — เลเวล 1 สูงสุด 3 ดวง · เลเวล 2–3 สูงสุด 4 ดวง · เลเวล 4–5 สูงสุด 5 ดวง (ดวงละ MATK +4%)</li>\n<li><b>พาลาดิน:</b> สกิลห่าดาบสวรรค์ปรับตำแหน่งดาบที่แสดงให้ตรงกับจุดตกจริงบนเซิร์ฟเวอร์แล้ว</li>\n</ul></article>\n</section>\n</div>";
+const H_MAP=m=>{const chip=d=>`<button type="button" class="hchip" data-where="${esc(d.n)}" title="ดูทุกที่ที่ได้ ${esc(d.n)}">${HSP(d)}<span>${esc(d.n)}</span>${d.p!=null?`<small class="mono">${pctf(d.p)}</small>`:""}</button>`;const wk=x=>x.weak&&x.weak.length?`<span class="hweak">ตีด้วย ${x.weak.map(e=>`${ELI(e,14)}${esc(ELN[e]||e)}`).join(" ")} แรงสุด</span>`:"";return `<article class="gi gm"><header class="gh">${m.pin?`<span class="gmini" style="background-image:url(gimg/wm/${m.reg}.webp);background-size:384px 256px;background-position:${Math.min(0,Math.max(-288,48-m.pin[0]*3.84))}px ${Math.min(0,Math.max(-192,32-m.pin[1]*2.56))}px" aria-hidden="true"><i></i></span>`:""}<div><h3>${esc(m.n)}</h3><span class="lvt">${esc(m.lv)}</span></div></header>${m.note?`<p class="sub">${esc(m.note)}</p>`:""}${m.mon.length?`<p class="sub">แตะมอนเพื่อดูธาตุที่ควรตีและของดรอป</p><ul class="hmons">${m.mon.map(x=>`<li style="--c:${elc(x.el)}"><details><summary class="hm1">${SP("mons",x.i,44,x.n)}<span><b>${esc(x.n)}</b><small>${ELI(x.el,14)}${esc(ELN[x.el]||"")}${x.lv?` · Lv ${x.lv[0]}–${x.lv[1]}`:""}</small></span><i class="hcar" aria-hidden="true">▾</i></summary>${wk(x)}${x.card?`<button type="button" class="hmore" data-card="${esc(x.n)}">ดูการ์ดของมอนตัวนี้</button>`:""}${x.drops.length?`<div class="hdrops">${x.drops.map(chip).join("")}${x.ndrops>x.drops.length?`<button type="button" class="hmore" data-where-mon="${esc(x.n)}">ดูอีก ${x.ndrops-x.drops.length} อย่างในหน้าหาของ</button>`:""}<small class="sub">% = โอกาสดรอปต่อการฆ่า 1 ตัว</small></div>`:""}</details></li>`).join("")}</ul>`:'<span class="sub">เขตปลอดภัย ไม่มีมอน</span>'}</article>`};
+const HSP=d=>{if(!H||d.ic==null)return "";const m=H.sheets[d.k==="r"?"runes":d.k==="m"?"mats":"items"];if(!m)return "";const z=24;return `<i class="spr" style="width:${z}px;height:${z}px;background:url(${m.f}) -${(d.ic%m.c)*z}px -${Math.floor(d.ic/m.c)*z}px/${m.c*z}px ${m.r*z}px no-repeat"></i>`};
+const RARN={common:"ธรรมดา",rare:"หายาก",epic:"มหากาพย์",legend:"ตำนาน"};
+const SPS=(k,i,z)=>{if(i==null||!SRC)return `<i class="spr none" style="width:${z}px;height:${z}px"></i>`;const m=SRC.sheets[k];const f=z/m.s;return `<i class="spr" style="width:${z}px;height:${z}px;background:url(${m.f}) -${(i%m.c)*z}px -${Math.floor(i/m.c)*z}px/${m.c*z}px ${m.r*z}px no-repeat"></i>`};
+const pctf=r=>r>=10?Math.round(r)+"%":r>=1?r.toFixed(1)+"%":r>=0.01?r.toFixed(2)+"%":r.toFixed(3)+"%";
+function srcRow(s){if(s[0]==="d")return `<li class="ws-d${s[6]?" boss":""}">${SPS("mons",s[4],36)}<span class="wn"><b>${esc(s[1])}</b><small>${s[5]?"มอน Lv "+s[5]+" · ":""}${esc((s[3]||[]).join(" · ")||"ไม่ระบุแมพ")}</small></span><span class="wr mono">${pctf(s[2])}</span></li>`;
+ if(s[0]==="c")return `<li class="ws-c"><span class="wi">⚒</span><span class="wn"><b>คราฟต์ที่ร้านช่าง (งานฝีมือ)</b><small>${Number(s[1]).toLocaleString()} เหรียญ · ${s[2].map(x=>esc(x[0])+" ×"+x[1]).join(" · ")}</small></span></li>`;
+ if(s[0]==="b")return `<li class="ws-b"><span class="wi">♛</span><span class="wn"><b>ชุดบอส: ${esc(s[1])}</b><small>ของในชุดของบอสตัวนี้</small></span></li>`;return ""}
+function whereCard(e){const ic=e.k==="i"?SPS("items",e.ic,40):e.k==="m"?SPS("mats",e.ic,40):(G.sheets?`<i class="spr" style="width:40px;height:40px;background:url(${G.sheets.runes.f}) -${(e.ri%G.sheets.runes.c)*40}px -${Math.floor(e.ri/G.sheets.runes.c)*40}px/${G.sheets.runes.c*40}px ${G.sheets.runes.r*40}px no-repeat"></i>`:"");
+ return `<article class="gi wc r-${e.r||e.k}"><header class="gh">${ic}<div><h3>${esc(e.n)}</h3><span class="sub">${esc(e.t)}${e.lv?" · Lv "+e.lv:""}${e.r&&RARN[e.r]?" · "+RARN[e.r]:""}${e.tgt?" · ใส่ใน"+esc(e.tgt):""}</span></div></header>
+ ${e.fx?`<p class="wfx">${esc(e.fx)}</p>`:""}${e.src.length?`<ul class="ws">${e.src.map(srcRow).join("")}</ul>${e.more?`<span class="sub">และอีก ${e.more} แหล่ง</span>`:""}`:`<p class="sub">${esc(e.note||"ไม่พบแหล่งดรอปหรือสูตรคราฟต์ในข้อมูลเกม (อาจได้จากร้าน เควส หรือกิจกรรม)")}</p>`}
+ ${e.k==="r"&&e.src.length?`<p class="sub">ดรอปเป็นขั้น I · ขั้น II/III รวม 3 อันที่ป๋าหมูหริ่ง (ช่างตีเหล็กในค่าย)</p>`:""}</article>`}
+function drawWhere(){$(".gbar").hidden=false;if(window.__wq!=null){$("#gq").value=window.__wq;window.__wq=null;WF="all";WN=60}const q=($("#gq").value||"").trim().toLowerCase();
+ const T={all:null,weapon:["อาวุธ"],gear:["เสื้อ","กางเกง","ชุดคลุม","ผ้าคลุม","หมวก","แว่น","โล่"],acc:["เครื่องประดับ"],mat:["วัสดุ"],rune:["รูน"]};
+ const L=SRC.e.filter(e=>(!T[WF]||T[WF].includes(e.t))&&(!q||q.split(/\s+/).every(w=>(e.n+" "+e.t+" "+e.src.map(s=>s[1]+" "+(s[3]||[]).join(" ")).join(" ")).toLowerCase().includes(w))));
+ const chips=[["all","ทั้งหมด"],["weapon","อาวุธ"],["gear","ชุด·หมวก"],["acc","เครื่องประดับ"],["mat","วัสดุ"],["rune","รูน"]].map(([k,n])=>`<button type="button" class="wf" data-wf="${k}" aria-pressed="${k===WF}">${n}</button>`).join("");
+ $("#gbody").innerHTML=`<div class="wfs">${chips}</div>${q?"":'<p class="sub">ลองพิมพ์ เช่น "รูนแยก" "ขนค้างคาว" "ดาบ" หรือชื่อมอน/แมพ ก็ค้นได้</p>'}<div class="gg where">${L.slice(0,WN).map(whereCard).join("")}</div>${L.length>WN?`<button type="button" class="wmore">แสดงเพิ่ม (${L.length-WN} รายการ)</button>`:""}`;
+ $("#gcount").textContent=`พบ ${L.length} รายการ`;
+ document.querySelectorAll(".wf").forEach(b=>b.onclick=()=>{WF=b.dataset.wf;WN=60;drawWhere()});const mb=$("#gbody .wmore");if(mb)mb.onclick=()=>{WN+=60;drawWhere()}}
+let PWR=null;
+function drawPower(){const q=($("#gq").value||"").trim().toLowerCase();$(".gbar").hidden=false;
+ const L=PWR.systems.filter(x=>!q||(x.name+" "+x.boosts+" "+x.how+" "+(x.rules||[]).join(" ")).toLowerCase().includes(q));
+ const top=["refine","after99","runes","sets","skillweapons"];
+ $("#gbody").innerHTML=`<div class="gg power">${L.map(x=>`<article class="gi pw"><h3>${esc(x.name)}</h3><p class="pwb"><b>เพิ่ม:</b> ${esc(x.boosts||"")}</p><p class="sub"><b>ได้/ใช้ยังไง:</b> ${esc(x.how||"")}</p>${(x.rules||[]).length?`<details><summary>ตัวเลขจริง (${x.rules.length} ข้อ)</summary><ul>${x.rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`:""}${x.priority?`<p class="pwp">${esc(x.priority)}</p>`:""}</article>`).join("")}</div>`;
+ $("#gcount").textContent=`${L.length} ระบบ`}
+function draw(){const v=cur;if(!G||!v)return;$("#glede").textContent=LEDE[v]||"";
+ if(v==="power"){if(PWR){drawPower();return}fetch("power.json").then(r=>r.json()).then(d=>{PWR=d;if(cur==="power")drawPower()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'});return}
+ if(v==="where"){if(SRC){drawWhere();return}$("#gbody").innerHTML='<p class="glede">กำลังโหลดข้อมูลของทั้งเกม…</p>';fetch("sources.json").then(r=>r.json()).then(d=>{SRC=d;if(cur==="where")drawWhere()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'});return}
+ if((v==="maps"||v==="bosses"||v==="pets")&&!H){$("#gbody").innerHTML='<p class="glede">กำลังโหลด…</p>';fetch("hunt.json").then(r=>r.json()).then(d=>{H=d;if(cur===v)draw()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'});return}
+ if($("#glvw"))$("#glvw").hidden=v!=="maps";
+ if(v==="gear"){$("#gbody").innerHTML=GEARHTML;$("#gcount").textContent="";$(".gbar").hidden=true;return}
+ if(v==="patch"){$("#gbody").innerHTML=PATCHHTML;$("#gcount").textContent="";$(".gbar").hidden=true;return}
+ if(v==="elements"){$("#gbody").innerHTML=elTable();$("#gcount").textContent="";$(".gbar").hidden=true;return}
+ $(".gbar").hidden=false;const q=($("#gq").value||"").trim().toLowerCase();const ok=x=>!q||q.split(/\s+/).every(w=>x.k.includes(w));let n=0;
+ const html=items(v).map(g=>{const L=g.list.filter(ok);n+=L.length;if(!L.length)return "";return `${g.t?`<h2 class="gsec"${g.c2?` style="--c:${g.c2}"`:g.c?` style="--c:var(${g.c})"`:""}>${esc(g.t)} <small>${L.length}</small></h2>`:""}<div class="gg ${v}">${L.map(x=>x.h).join("")}</div>`}).join("");
+ $("#gbody").innerHTML=html||'<p class="glede">ไม่พบรายการที่ค้นหา <button type="button" class="wlink" id="gclr">ล้างคำค้น</button></p>';const gc=document.getElementById("gclr");if(gc)gc.onclick=()=>{$("#gq").value="";if($("#glv"))$("#glv").value="";draw()};$("#gcount").textContent=`แสดง ${n} รายการ`}
+window.GV={show(v){if(cur!==v){const q=document.getElementById("gq");if(q)q.value=""}cur=v;if(document.getElementById("glvw"))document.getElementById("glvw").hidden=v!=="maps";if(G){draw();return}fetch("gameinfo.json").then(r=>r.json()).then(d=>{G=d;draw()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลเกมไม่สำเร็จ ลองรีเฟรชหน้า</p>'})}};
+$("#gq").addEventListener("input",draw);
+(()=>{const bar=$(".gbar");if(bar&&!$("#glvw")){const w=document.createElement("label");w.id="glvw";w.className="glv";w.hidden=true;w.innerHTML=`<b>เลเวลของฉัน</b> <input id="glv" type="number" min="1" max="99" inputmode="numeric" placeholder="ใส่เลเวล เช่น 45"> <small>แล้วจะขึ้น 3 แมพที่เหมาะสุดก่อน</small> <span class="glvq">${[15,30,45,60,75,90].map(v=>`<button type="button" class="chip" data-glv="${v}">${v}</button>`).join("")}</span>`;bar.prepend(w);const inp=w.querySelector("input");try{const sv=localStorage.getItem("nc_lv");if(sv)inp.value=sv}catch(e){}inp.addEventListener("input",()=>{try{localStorage.setItem("nc_lv",inp.value)}catch(e){}draw()});w.addEventListener("click",e=>{const b=e.target.closest("[data-glv]");if(!b)return;e.preventDefault();inp.value=b.dataset.glv;inp.dispatchEvent(new Event("input"))})}})();
+})();
+</script>
+
+<style id="navy">/* navy theme = the Night Camp extension panel */
+:root{color-scheme:dark;--bg:#121733;--panel:rgba(255,255,255,.055);--sunk:rgba(255,255,255,.04);--ink:#e8ecff;--muted:#a3acd8;--line:rgba(255,255,255,.12);--lamp:#ffcf6e;--lamp-soft:rgba(255,207,110,.14);--night:#2a3570;
+--r-melee:#f07a62;--r-ranged:#5fc48e;--r-magic:#a88cff;--r-support:#4fc3d2;--r-tank:#9fb0cc;--s-str:#f07a62;--s-agi:#5fc48e;--s-vit:#e2b45a;--s-int:#a88cff;--s-dex:#5fb2ec;--s-luk:#e486c0;
+--el-fire:#f2734f;--el-water:#5fa4ec;--el-wind:#5cc49e;--el-earth:#c49a5e;--el-holy:#e2c055;--el-shadow:#9ea4c6;--el-poison:#b086e3;--el-ghost:#93a6dc;--el-undead:#a7b789;--el-neutral:#a9afba}
+html,body{background:linear-gradient(170deg,#1b2350 0%,#121733 55%,#0e1126 100%) fixed #121733!important;color:var(--ink)}
+.views{background:#141a3a}
+.vt[aria-selected="true"]{color:#1a1d40!important}
+input,select,textarea{background:rgba(255,255,255,.06);color:var(--ink);border-color:var(--line)}
+</style>
+<footer style="text-align:center;padding:18px 12px 26px;font:12px/1.6 'IBM Plex Sans Thai',sans-serif;opacity:.6">ข้อมูลและภาพเป็นของเกม Night Camp · คู่มือนี้ทำโดยแฟน ไม่ใช่ของทางเกม</footer>
+</body></html>
