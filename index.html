@@ -546,7 +546,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-card]");if
 window.goWhere=n=>{window.__wq=n;if(location.hash==="#where"&&window.GV)window.GV.show("where");else location.hash="where";window.scrollTo({top:0,behavior:"auto"})};
 document.addEventListener("click",e=>{const m=e.target.closest("[data-where-mon]");if(m){e.preventDefault();window.goWhere(m.dataset.whereMon);return}const b=e.target.closest("[data-where]");if(b){e.preventDefault();window.goWhere(b.dataset.where)}});
 function route(){const h=location.hash.slice(1);if(h==="cards"||GVIEWS.includes(h)){showView(h);return}showView("jobs");const id=J[h]?h:(cur||"knight");cur=id;nowbar(J[id]);JobView.render($("#dossier"),D,id,{img:"jimg/",nav:x=>{location.hash=x}});}
-fetch("jobs-data.json").then(r=>r.json()).then(d=>{D=d;d.jobs.forEach(x=>J[x.id]=x);buildPicker();route();window.addEventListener("hashchange",()=>{route();if(J[location.hash.slice(1)])$("#dossier").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})})}).catch(()=>{$("#dossier").innerHTML=`<p class="empty">โหลดข้อมูลอาชีพไม่สำเร็จ ลองรีเฟรชหน้า</p>`});
+fetch("jobs-data.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{D=d;d.jobs.forEach(x=>J[x.id]=x);buildPicker();route();window.addEventListener("hashchange",()=>{route();if(J[location.hash.slice(1)])$("#dossier").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})})}).catch(()=>{$("#dossier").innerHTML=`<p class="empty">โหลดข้อมูลอาชีพไม่สำเร็จ ลองรีเฟรชหน้า</p>`});
 
 function showView(v){const jobs=!(v==="cards"||GVIEWS.includes(v));document.getElementById("jv").hidden=!jobs;document.getElementById("cv").hidden=v!=="cards";document.getElementById("gv").hidden=!GVIEWS.includes(v);document.querySelectorAll(".vt").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===(jobs?"jobs":v)));if(GVIEWS.includes(v))window.GV&&window.GV.show(v)}
 document.querySelectorAll(".vt").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v==="jobs"?(cur||"knight"):b.dataset.v});
@@ -568,7 +568,7 @@ const TIP={
  tank:"สายถึก: HP สูงสุด ลดดาเมจที่รับ และฟื้น HP · ดูใบที่ลดดาเมจธาตุตรงกับมอนในแมพที่ฟาร์มด้วย"};
 const st={q:"",el:new Set(),tag:new Set(),lv:"all",sort:"lv",boss:false};
 let DATA=[];let IMG={};let REC=null,RECBY={},FOR=null;
-fetch("jobs-data.json").then(r=>r.json()).then(d=>{const sel=document.getElementById("forjob"),ss=document.getElementById("forsty");RECBY={};REC=d;
+fetch("jobs-data.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{const sel=document.getElementById("forjob"),ss=document.getElementById("forsty");RECBY={};REC=d;
  const JS=d.jobs.filter(j=>j.mech&&j.mech.styles);const JJ={};d.jobs.forEach(x=>JJ[x.id]=x);const root=x=>{while(x&&x.tier>1&&JJ[x.from])x=JJ[x.from];return x};
  const fl=document.getElementById("forline");JS.filter(j=>j.tier===1).forEach(j=>{const o=document.createElement("option");o.value=j.id;o.textContent="สาย"+j.name;fl.appendChild(o)});
  const TN={1:"ขั้น 1",2:"ขั้น 2",3:"ขั้น 3"};
@@ -639,8 +639,8 @@ $("#lvr").addEventListener("change",e=>{st.lv=e.target.value;draw()});
 $("#bossOnly").onclick=e=>{st.boss=!st.boss;e.target.setAttribute("aria-pressed",st.boss);draw()};
 document.querySelectorAll(".preset").forEach(b=>b.onclick=()=>{st.tag.clear();st.el.clear();st.q="";$("#q").value="";st.lv="all";$("#lvr").value="all";st.boss=false;$("#bossOnly").setAttribute("aria-pressed","false");document.querySelectorAll("#els .chip").forEach(x=>x.setAttribute("aria-pressed","false"));const f=document.getElementById("forjob");if(f){const fl0=document.getElementById("forline");if(fl0)fl0.value="";f.innerHTML="";f.hidden=true;FOR=null;$("#tip").hidden=true;const g=document.getElementById("forsty");if(g)g.hidden=true}syncTags();draw()});
 chips();
-fetch("cards-data.json").then(r=>r.json()).then(d=>{DATA=d;$("#total").textContent=d.length;draw()}).catch(()=>{$("#grid").innerHTML='<div class="empty">โหลดข้อมูลการ์ดไม่สำเร็จ ลองรีเฟรชหน้า</div>'});
-fetch("card-images.json").then(r=>r.json()).then(m=>{IMG=m;if(DATA.length)draw()}).catch(()=>{});
+fetch("cards-data.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DATA=d;$("#total").textContent=d.length;draw()}).catch(()=>{$("#grid").innerHTML='<div class="empty">โหลดข้อมูลการ์ดไม่สำเร็จ ลองรีเฟรชหน้า</div>'});
+fetch("card-images.json",{cache:"no-cache"}).then(r=>r.json()).then(m=>{IMG=m;if(DATA.length)draw()}).catch(()=>{});
 
 })();
 </script>
@@ -717,9 +717,9 @@ function drawPower(){const q=($("#gq").value||"").trim().toLowerCase();$(".gbar"
  $("#gbody").innerHTML=`<div class="gg power">${L.map(x=>`<article class="gi pw"><h3>${esc(x.name)}</h3><p class="pwb"><b>เพิ่ม:</b> ${esc(x.boosts||"")}</p><p class="sub"><b>ได้/ใช้ยังไง:</b> ${esc(x.how||"")}</p>${(x.rules||[]).length?`<details><summary>ตัวเลขจริง (${x.rules.length} ข้อ)</summary><ul>${x.rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`:""}${x.priority?`<p class="pwp">${esc(x.priority)}</p>`:""}</article>`).join("")}</div>`;
  $("#gcount").textContent=`${L.length} ระบบ`}
 function draw(){const v=cur;if(!G||!v)return;$("#glede").textContent=LEDE[v]||"";
- if(v==="power"){if(PWR){drawPower();return}fetch("power.json").then(r=>r.json()).then(d=>{PWR=d;if(cur==="power")drawPower()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'});return}
- if(v==="where"){if(SRC){drawWhere();return}$("#gbody").innerHTML='<p class="glede">กำลังโหลดข้อมูลของทั้งเกม…</p>';fetch("sources.json").then(r=>r.json()).then(d=>{SRC=d;if(cur==="where")drawWhere()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'});return}
- if((v==="maps"||v==="bosses"||v==="pets")&&!H){$("#gbody").innerHTML='<p class="glede">กำลังโหลด…</p>';fetch("hunt.json").then(r=>r.json()).then(d=>{H=d;if(cur===v)draw()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'});return}
+ if(v==="power"){if(PWR){drawPower();return}fetch("power.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{PWR=d;if(cur==="power")drawPower()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'});return}
+ if(v==="where"){if(SRC){drawWhere();return}$("#gbody").innerHTML='<p class="glede">กำลังโหลดข้อมูลของทั้งเกม…</p>';fetch("sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{SRC=d;if(cur==="where")drawWhere()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'});return}
+ if((v==="maps"||v==="bosses"||v==="pets")&&!H){$("#gbody").innerHTML='<p class="glede">กำลังโหลด…</p>';fetch("hunt.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{H=d;if(cur===v)draw()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้า</p>'});return}
  if($("#glvw"))$("#glvw").hidden=v!=="maps";
  if(v==="gear"){$("#gbody").innerHTML=GEARHTML;$("#gcount").textContent="";$(".gbar").hidden=true;return}
  if(v==="patch"){$("#gbody").innerHTML=PATCHHTML;$("#gcount").textContent="";$(".gbar").hidden=true;return}
@@ -727,7 +727,7 @@ function draw(){const v=cur;if(!G||!v)return;$("#glede").textContent=LEDE[v]||""
  $(".gbar").hidden=false;const q=($("#gq").value||"").trim().toLowerCase();const ok=x=>!q||q.split(/\s+/).every(w=>x.k.includes(w));let n=0;
  const html=items(v).map(g=>{const L=g.list.filter(ok);n+=L.length;if(!L.length)return "";return `${g.t?`<h2 class="gsec"${g.c2?` style="--c:${g.c2}"`:g.c?` style="--c:var(${g.c})"`:""}>${esc(g.t)} <small>${L.length}</small></h2>`:""}<div class="gg ${v}">${L.map(x=>x.h).join("")}</div>`}).join("");
  $("#gbody").innerHTML=html||'<p class="glede">ไม่พบรายการที่ค้นหา <button type="button" class="wlink" id="gclr">ล้างคำค้น</button></p>';const gc=document.getElementById("gclr");if(gc)gc.onclick=()=>{$("#gq").value="";if($("#glv"))$("#glv").value="";draw()};$("#gcount").textContent=`แสดง ${n} รายการ`}
-window.GV={show(v){if(cur!==v){const q=document.getElementById("gq");if(q)q.value=""}cur=v;if(document.getElementById("glvw"))document.getElementById("glvw").hidden=v!=="maps";if(G){draw();return}fetch("gameinfo.json").then(r=>r.json()).then(d=>{G=d;draw()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลเกมไม่สำเร็จ ลองรีเฟรชหน้า</p>'})}};
+window.GV={show(v){if(cur!==v){const q=document.getElementById("gq");if(q)q.value=""}cur=v;if(document.getElementById("glvw"))document.getElementById("glvw").hidden=v!=="maps";if(G){draw();return}fetch("gameinfo.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{G=d;draw()}).catch(()=>{$("#gbody").innerHTML='<p class="glede">โหลดข้อมูลเกมไม่สำเร็จ ลองรีเฟรชหน้า</p>'})}};
 $("#gq").addEventListener("input",draw);
 (()=>{const bar=$(".gbar");if(bar&&!$("#glvw")){const w=document.createElement("label");w.id="glvw";w.className="glv";w.hidden=true;w.innerHTML=`<b>เลเวลของฉัน</b> <input id="glv" type="number" min="1" max="99" inputmode="numeric" placeholder="ใส่เลเวล เช่น 45"> <small>แล้วจะขึ้น 3 แมพที่เหมาะสุดก่อน</small> <span class="glvq">${[15,30,45,60,75,90].map(v=>`<button type="button" class="chip" data-glv="${v}">${v}</button>`).join("")}</span>`;bar.prepend(w);const inp=w.querySelector("input");try{const sv=localStorage.getItem("nc_lv");if(sv)inp.value=sv}catch(e){}inp.addEventListener("input",()=>{try{localStorage.setItem("nc_lv",inp.value)}catch(e){}draw()});w.addEventListener("click",e=>{const b=e.target.closest("[data-glv]");if(!b)return;e.preventDefault();inp.value=b.dataset.glv;inp.dispatchEvent(new Event("input"))})}})();
 })();
