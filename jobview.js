@@ -13,7 +13,8 @@
   }
   function tile(D, s, maxMul, top, img) {
     const tn = TYPEN[s.type]||"", kn = KINDN[s.kind]||"";
-    const pw = s.mulmax ? `<div class="pw"><span class="mini"><i style="width:${Math.max(4,s.mulmax/maxMul*100)}%"></i></span><span class="mono">${s.mulmax}%</span></div>` : "";
+    const mm = s.igmax ?? s.mulmax;
+    const pw = mm ? `<div class="pw"><span class="mini"><i style="width:${Math.max(4,mm/maxMul*100)}%"></i></span><span class="mono">${mm}%</span></div>` : "";
     return `<article class="jvs${top?" top":""}" style="--c:${cv("--el-"+(s.el||"neutral"))}">${top?`<span class="star">แรงสุด</span>`:""}<div class="ic">${s.icon?`<img src="${img}${s.icon}.webp" alt="" loading="lazy">`:""}</div><div style="min-width:0"><div class="nm">${esc(s.name)}</div><div class="meta">${kn?`<span class="jc k" style="--c:${cv(s.kind==="passive"?"--muted":"--jv-night")}">${kn}</span>`:""}${tn?`<span class="jc">${tn}</span>`:""}<span class="jc">${esc(D.el[s.el]||"ไม่มีธาตุ")}</span><span class="jc">สูงสุด Lv ${s.max||"-"}</span>${s.cd?`<span class="jc">คูล ${s.cd} วิ</span>`:""}</div>${pw}<div class="d">${esc(s.dmax||s.d1)}</div></div></article>`;
   }
   let LAST = "over", SUB = "1";
@@ -33,7 +34,7 @@
     const order = hasB ? STAT.filter(([k]) => S60[k] > 5).sort((a, b) => S60[b[0]] - S60[a[0]]).map(([k, n]) => `<b>${n} ${S60[k]}</b>`).join(" · ") + ` (ที่ Lv 60 · ${STY ? esc(STY.name) : ""})` : j.plan.map((p,i) => `<b>${MAINN[p.stat]||p.stat}</b> ${i===0?"ถึงเพดาน":"รอง"}`).join(" → ");
     const w = j.weapons.length ? j.weapons.map(x => `<div class="wpn"><b>${esc(x.name)}</b><span class="k">${x.ranged?"ยิงไกล · ใช้ DEX":"ความแรงของอาวุธ"} <span class="mono">×${x.k ?? "-"}</span></span><span class="mini"><i style="width:${Math.min(100,(x.k||0)/1.4*100)}%"></i></span></div>`).join("") : `<span class="empty">ใช้อาวุธเดียวกับขั้นก่อนหน้า</span>`;
     const sk = j.skills, lines = j.lines.filter(l => sk.some(s => s.line === l.id));
-    const maxMul = Math.max(1, ...sk.map(s => s.mulmax || 0)), tops = new Set(j.top);
+    const maxMul = Math.max(1, ...sk.map(s => (s.igmax ?? s.mulmax) || 0)), tops = new Set(j.top);
     const prev = j.path.slice(0,-1).filter(p => J[p] && can(p)).map(p => `<button class="ln" data-nav="${p}">ดูสกิล ${esc(J[p].name)}</button>`).join("");
     const detail = D.detail && D.detail[j.id] ? `<details class="box detail"><summary><h3 style="display:inline">ตัวเลขละเอียด (สำหรับคนอยากรู้ลึก)</h3></summary><p class="cap">ตัวเลขในส่วนนี้เป็นช่วงที่ยืดหยุ่นได้ ถ้าไม่แน่ใจ ให้ทำตามแท็บ "อัปตามเลเวล"</p>${D.detail[j.id]}</details>` : "";
     const SK = {}; sk.forEach(s => SK[s.id] = s);
@@ -134,7 +135,7 @@
         ${(STY.gear || []).length ? `<p class="cap">หมายเหตุอาวุธ: ${STY.gear.map(esc).join(" · ")}</p>` : ""}
       </article></details>
       ${(MC.mechanics || []).length ? `<details class="mmech"><summary>รายละเอียดสกิลแบบเจาะลึก (${MC.mechanics.length} ข้อ) แตะเพื่อดู</summary><ul>${MC.mechanics.map(x => `<li><b>${esc(x.name || x.skill)}</b> ${esc(x.rule || "")}</li>`).join("")}</ul></details>` : ""}
-      <p class="cap">ตัวเลขในเกมจริงอาจต่างไปเล็กน้อย</p></div>` : "";
+      <p class="cap">ข้อมูลดึงมาจากตัวเกมเอง ตัวเลขในเกมจริงอาจต่างไปเล็กน้อย</p></div>` : "";
     root.classList.add("jv");
     const ownW = j.weapons.map(x => x.name); const JB = {}; D.jobs.forEach(x => JB[x.id] = x);
     // ขั้น 2–3 ถืออาวุธของขั้นก่อนได้ด้วย (สกิลของอาชีพเองก็ต้องใช้ เช่น เรนเจอร์ต้องใช้ธนู) — แสดงรวมกัน
