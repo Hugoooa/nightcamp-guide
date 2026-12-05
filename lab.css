@@ -833,3 +833,14 @@ body.lab-on .views::-webkit-scrollbar{display:none}
   .lb-pt{font-size:16px}
   .lb-ph{display:none}
 }
+
+/* (6 ธ.ค.) แถวรูนตีปกติ 3 ช่อง · ผู้ทำ: Claude · 6 ธ.ค. 2026 */
+.lb-rnb{cursor:default}
+.lb-rnc3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.lb-rnw{display:flex;gap:4px;align-items:center;min-width:0}
+.lb-rnw .lb-rnx{flex:1;min-width:0}
+button.lb-rnx{cursor:pointer;color:var(--ink);font:inherit;font-size:12.5px;text-align:left}
+button.lb-rnx.empty{color:var(--muted)}
+button.lb-rnx:hover,button.lb-rnx:focus-visible{border-color:var(--lamp)}
+.lb-rnw .lb-x{flex:none}
+.lb-no2h{opacity:.55;cursor:default;border-style:dashed}

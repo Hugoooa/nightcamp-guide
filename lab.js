@@ -49,7 +49,8 @@
     const sk = (id) => D.sk[id];
     const ptsAt = (lv) => { let n = 48; for (let L = 2; L <= lv; L++) n += Math.floor((L - 1) / 5) + 3; return n; };
     const cost1 = (x) => Math.floor((x - 1) / 10) + 2;
-    const spent = (b) => ST.reduce((a, s) => { let t = 0; for (let x = 5; x < b[s]; x++) t += cost1(x); return a + t; }, 0);
+    const spent = (b) => ST.reduce((a, s) => { let t = 0; for (let x = 1; x < b[s]; x++) t += cost1(x); return a + t; }, 0); // (ตรงเกม NC.statSpent: นับจาก 1 — 48 แต้มตั้งต้นจ่ายค่าสเตตัส 5 ทุกตัวแล้ว)
+    const ptsOf = (b) => ptsAt(b.lv) + (b.sb | 0); // (+ แต้มโบนัสนอกเลเวล เช่นสมุดสะสม 100 ชิ้น = 1 แต้ม: book.js statusLeftHooks — อ่านจากเกมตอนดึงบิลด์)
 
     // r6: ช่องรูนของสกิลเปิดตามเลเวลสกิล (เกม js/bl_runes.js slotLv): ช่อง 1 ที่ครึ่งหนึ่งของเลเวลสูงสุด ช่อง 2 ที่เลเวลสูงสุด
     // หรือตามที่สกิลกำหนดเอง (runeLv) · ช่องที่ต้องการเลเวลเกินเลเวลสูงสุด = ไม่มีช่องนั้น
@@ -62,7 +63,9 @@
     // ช่องรูนตีปกติ (bl_basic): 3 ช่อง ปลดตามเลเวลตัวละคร [40, 70, 90] (s2builds = cas_c8041356ac22.js:82-99) ใส่ได้เฉพาะรูนตีปกติกับรูนลุ้น (on 'basic' / s2.proc)
     const BASIC_ID = 'bl_basic';
     const basicLv = (i) => { const B = (D.s2b && D.s2b.basic) || {}; return (B.lv || [40, 70, 90])[i] || 999; };
-    const basicFits = (R) => !!R && (R.on === 'basic' || !!(R.s2 && R.s2.proc != null));
+    // (6 ธ.ค.) รายชื่อจากเกมจริง: NC.BL.fits('bl_basic', k) === true ครบ 20 ชนิด (เช็กในเกม 6 ธ.ค. 2026) — สูตรเดิม (on 'basic' หรือ s2.proc) ให้ 37 ชนิด เกิน 17 · ผู้แก้: Claude · 6 ธ.ค. 2026
+    const BASIC_OK = new Set(['tempo', 'rend', 'splash', 'charge', 'skillrhythm', 'leech', 'arc', 'wildfire', 'frostbite', 'venom', 'shade', 'trap', 'spmeteor', 'spthunder', 'spfrost', 'spquake', 'spmagnus', 'spwhirl', 'splord', 'spshadow']);
+    const basicFits = (R) => !!R && BASIC_OK.has(R.k);
     const nSlots = (id) => (id === BASIC_ID ? 3 : 2);
     // [[ช่อง, ชื่อ, ขั้น, R, สถานะ, ค่าสุ่มบวก, ค่าสุ่มลบ]] (ค่าสุ่ม: rolled() ของ bl_runes.js:166)
     const runeSlots = (b, id) => { const a = (b.runes && b.runes[id]) || [], lv = lvOf(b, id), out = [];
@@ -95,7 +98,7 @@
       const o = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
       const b = o(b0); if (!J[b.job]) throw new Error('ไม่รู้จักอาชีพ');
       b.v = 1; b.lv = n(b.lv, 1, 99, 60) | 0; b.jlv = n(b.jlv, 1, J[b.job].mj || 50, 1) | 0; // (Job Lv สูงสุดตามอาชีพ: นักเดินทาง 10 อื่น ๆ 50 — skilltree.js = cas_c99ae04a836d.js:100-111)
-      const bs = o(b.base); b.base = {}; ST.forEach((k) => { b.base[k] = n(bs[k], 1, 99, 5) | 0; });
+      const bs = o(b.base); b.base = {}; ST.forEach((k) => { b.base[k] = n(bs[k], 1, 99, 5) | 0; }); b.sb = n(b.sb, 0, 300, 0) | 0;
       const sk0 = o(b.sk); b.sk = {}; for (const k of Object.keys(sk0)) if (D.sk[k]) b.sk[k] = n(sk0[k], 0, D.sk[k].max, 0) | 0;
       const ids = (a, ok) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && ok(x)) : []);
       b.auto = Array.isArray(b.auto) ? ids(b.auto, (x) => !!D.sk[x]) : null;
@@ -1722,7 +1725,7 @@
       const share = (key) => { const tot = key === 'dps' ? dps : hps, o2 = { v: 0, c: 0, e: 0 }; if (tot > 0) rows.forEach((r) => { o2[r.conf] = (o2[r.conf] || 0) + r[key] / tot; }); return o2; };
       rows.forEach((r) => { r.pd = dps > 0 ? r.dps / dps : 0; r.ph = hps > 0 ? r.hps / hps : 0; });
       rows.sort((a, c) => (c.dps + c.hps) - (a.dps + a.hps));
-      const sp = skillPts(b), pts = ptsAt(b.lv) - spent(b.base);
+      const sp = skillPts(b), pts = ptsOf(b) - spent(b.base);
       if (pts < 0) warnings.push('แต้มสเตตัสเกิน ' + (-pts) + ' แต้ม');
       if (sp.left < 0) warnings.push('แต้มสกิลเกิน ' + (-sp.left) + ' แต้ม');
       ST.forEach((s) => { if (d.S[s] > d.cap + 0.5 && b.base[s] > 5) warnings.push(s.toUpperCase() + ' รวม ' + d.S[s] + ' เกินเพดาน ' + Math.round(d.cap) + ' แต้มที่เกินได้ผล 40%'); });
@@ -1739,8 +1742,12 @@
     // ---------------- "ทำอะไรต่อให้แรงขึ้น" ----------------
     const clone = (o) => JSON.parse(JSON.stringify(o));
     // ถอดของชิ้นเก่าออกจากช่อง: ออฟ ค่าสุ่ม และตีบวกของชิ้นเก่าหายไปด้วย
+    // (6 ธ.ค.) อาวุธสองมือ (เกม WTYPES h === 2 เช่น คทา ธนู ไม้พลอง) ใส่โล่ไม่ได้: ใส่โล่ตอนถืออาวุธสองมือ = ไม่ใส่ · เปลี่ยนเป็นอาวุธสองมือ = ถอดโล่ (เกม weaponChanged: "อาวุธสองมือ: เก็บโล่ไว้ก่อน") · ผู้แก้: Claude · 6 ธ.ค. 2026
+    const twoH = (b) => ((D.wtypes || {})[((b.eq && D.items[b.eq.weapon]) || {}).wt] || {}).h === 2;
     function swapSlot(b, sl, id) {
+      if (sl === 'shield' && id && twoH(b)) return b;
       if (id) b.eq[sl] = id; else delete b.eq[sl];
+      if (sl === 'weapon' && b.eq.shield && twoH(b)) swapSlot(b, 'shield', undefined);
       b.rows = (b.rows || []).filter((r) => r.s !== sl);
       if (b.rv) delete b.rv[sl];
       if (sl === 'weapon') delete b.wdmg;
@@ -1768,7 +1775,7 @@
       // move stat points (1 / 5 / 10) from one stat to another
       for (const k of [10, 5]) for (const a of ST) for (const c of ST) {
         if (a === c || b.base[a] - k < 5 || b.base[c] + k > 99) continue;
-        const nb = clone(b); nb.base[a] -= k; nb.base[c] += k; if (spent(nb.base) > Math.max(ptsAt(b.lv), spent(b.base))) continue;
+        const nb = clone(b); nb.base[a] -= k; nb.base[c] += k; if (spent(nb.base) > Math.max(ptsOf(b), spent(b.base))) continue;
         tryB('ย้าย ' + k + ' แต้ม ' + a.toUpperCase() + ' → ' + c.toUpperCase() + ' (ต้องรีเซ็ตสเตตัส)', nb, 'stat', { t: 'stat', a, c, k, reset: 1 });
       }
       if (base.statLeft > 0) for (const c of ST) { const nb = clone(b); let l = base.statLeft; while (l >= cost1(nb.base[c]) && nb.base[c] < 99) { l -= cost1(nb.base[c]); nb.base[c]++; } if (nb.base[c] > b.base[c]) tryB('ลงแต้มที่เหลือใน ' + c.toUpperCase() + ' (' + b.base[c] + ' → ' + nb.base[c] + ')', nb, 'stat', { t: 'stat', c, from: b.base[c], to: nb.base[c] }); }
@@ -2086,10 +2093,10 @@
           // stats: move 10 / 5 / 2 points between two stats while it helps, then spend what is left
           for (const k of [10, 5, 2]) {
             let moved = true, guard = 0;
-            while (moved && guard++ < 6 && !over()) { moved = false; for (const a of ST) for (const c of ST) { if (a === c || best.base[a] - k < 5 || best.base[c] + k > 99) continue; const nb = cl(best); nb.base[a] -= k; nb.base[c] += k; if (spent(nb.base) > Math.max(ptsAt(L), spent(best.base))) continue; if (tryB(nb)) moved = true; } }
+            while (moved && guard++ < 6 && !over()) { moved = false; for (const a of ST) for (const c of ST) { if (a === c || best.base[a] - k < 5 || best.base[c] + k > 99) continue; const nb = cl(best); nb.base[a] -= k; nb.base[c] += k; if (spent(nb.base) > Math.max(ptsOf(best), spent(best.base))) continue; if (tryB(nb)) moved = true; } }
             yield stage('สเตตัส', si);
           }
-          { const left = ptsAt(L) - spent(best.base); if (left > 0) for (const c of ST) { const nb = cl(best); while (nb.base[c] < 99 && spent(nb.base) + cost1(nb.base[c]) <= ptsAt(L)) nb.base[c]++; tryB(nb); } }
+          { const left = ptsOf(best) - spent(best.base); if (left > 0) for (const c of ST) { const nb = cl(best); while (nb.base[c] < 99 && spent(nb.base) + cost1(nb.base[c]) <= ptsOf(best)) nb.base[c]++; tryB(nb); } }
           // skills: the points left go where they help most, then one point moved from one skill to another
           const learn = j.sk.filter((id) => sk(id) && !['q', 'e'].includes(id));
           for (let g = 0; g < 60 && skillPts(best).left > 0 && !over(); g++) {
@@ -2226,7 +2233,7 @@
       }
       if (!J[p.job]) throw new Error('ไม่รู้จักอาชีพ ' + p.job);
       const b = defaultBuild(p.job, p.lv);
-      b.jlv = p.jobLv || 1; b.base = Object.assign(b.base, own(p.base)); b.sk = own(p.skills);
+      b.jlv = p.jobLv || 1; b.base = Object.assign(b.base, own(p.base)); b.sb = Math.max(0, Math.min(300, p.sb | 0)); b.sk = own(p.skills);
       b.eq = {}; for (const k of SLOTS) if (p.equip && p.equip[k] && D.items[p.equip[k]]) b.eq[k] = p.equip[k];
       b.rows = []; for (const r of (p.rows || [])) b.rows.push({ s: r.s, k: r.k, v: r.v, sub: r.sub, tier: r.tier || 0 });
       if (p.rv) b.rv = p.rv;
@@ -2292,11 +2299,11 @@
     // (อ่านบัฟที่ติดตัวตอนกดด้วย: ของหน้าเกม p.buffs/buffLv/buffGift/blessK/ร่างตื่น และของเซิร์ฟเวอร์ snap.self.buffs + meters ตั้งแต่ 5 ธ.ค.)
     // (อ่าน: สเตตัส ของที่ใส่พร้อมออปชัน/ตีบวก/คำสาป สกิล ลำดับ AUTO แถบสกิล และของในกระเป๋า · รูน การ์ด P1-P3 ช่องท่า กระดาน เรลิก จาก
     // NC.OnlineWorld.snap.self.buildLoot (online/buildloot.js, online/s2builds.js) ออฟไลน์อ่านรูนจาก NC.BL.runesOf: โค้ดเกม 4 ธ.ค.)
-    const GAME_LINE = "(()=>{try{const N=window.__nc||window.NC,p=N&&N.game&&N.game.player;if(!p||p.kind!=='player'||!p.job){alert('เปิดหน้าเกม Night Camp และเข้าตัวละครของคุณก่อน แล้วกดอีกครั้ง');return}const J=(x)=>{try{return JSON.parse(JSON.stringify(x))}catch(e){return null}},wu=p.wu||{},bag=p.bag||[],cp=(x)=>x&&{i:x.id,u:x.u,r:x.ref||0,t:x.taint||null,o:(x.rows||[]).map((r)=>[r.k,r.v,r.sub||null,r.tier||0]),rv:x.rv||null,dm:x.dm||0,g:x.g||0},worn={},on=new Set();for(const sl in wu){const it=bag.find((x)=>x.u===wu[sl]);if(it){worn[sl]=cp(it);on.add(it.u)}}const NN=window.NC||N,W=NN.OnlineWorld,BL=(W&&W.snap&&W.snap.self&&W.snap.self.buildLoot)||null,ex={};if(BL){ex.runes=J(BL.runes||null);ex.pas=[BL.pas||null,BL.pas2||null,BL.pas3||null];ex.act=J(BL.slots||null);ex.artPts=BL.artV?J(BL.artPts||null):null}else if(NN.BL&&NN.BL.runesOf){ex.runes={};for(const id in (p.skills||{})){const r=NN.BL.runesOf(id);if(r&&r.length)ex.runes[id]=J(r)}}const SD=W&&W.snap&&W.snap.self&&W.snap.self.derived,srv=SD?{}:null;if(SD){for(const k of ['matk','maxHp','maxSp','str','agi','vit','int','dex','luk','batk','watk','aspd','aspdMul','castPct','cdr','mdef','def','flee','hit','crit','healK','vdef','pdodge'])if(SD[k]!=null)srv[k]=J(SD[k]);if(SD.detail&&SD.detail.mods)srv.mods=J(SD.detail.mods)}const S2=NN.OnlineS2,sw=S2&&S2.view&&S2.view.sw?J(S2.view.sw):null;const G0=N.game,SS=W&&W.snap&&W.snap.self,ids=(B)=>{const r=[];for(const k in (B||{}))if(+B[k]>0)r.push(k);return r},MM=(SS&&SS.meters)||{},ml=(x)=>{const r={};for(const k in MM)if(k.indexOf(x)===0&&+MM[k]>0)r[k.slice(x.length)]=+MM[k];return r},C3=NN.C3,bf={c:{on:ids(p.buffs),lv:J(p.buffLv||{}),gift:Object.keys(p.buffGift||{}).filter((k)=>p.buffGift[k]),bless:p.buffs&&p.buffs.bless>0?(p.blessK||1):0,awake:C3&&C3.awake?(C3.awake(p)?1:0):(p.c3&&G0&&p.c3.until>G0.time?1:0)},s:SS&&SS.buffs&&typeof SS.buffs==='object'?{on:ids(SS.buffs),lv:ml('buffLv.'),gift:Object.keys(ml('buffGift.')),awake:MM.c3Awake!=null?(+MM.c3Awake>0?1:0):null}:null};let p3=null;try{const PI=NN.PetInk,SE=NN.Season;p3={dur:SS&&SS.dur?J(SS.dur):null,stars:SS&&SS.season&&SS.season.stars?J(SS.season.stars):(SE&&SE.stars?J(SE.stars()):null),ks:BL&&BL.keystone?J(BL.keystone):null,relics:BL&&Array.isArray(BL.relicsOn)?J(BL.relicsOn):null,pet:null};if(PI&&PI.on&&PI.look){const L=PI.look();p3.pet=L==='ink'?'ink':(NN.PETS&&NN.PETS[L]&&NN.PETS[L].tier)||null}}catch(e){}const o={v:2,job:p.job,lv:p.lv,jobLv:p.jobLv,base:p.base,skills:p.skills,equip:p.equip,worn,hotbar:p.hotbar,extra:ex,bag:bag.filter((x)=>!on.has(x.u)).slice(0,300).map(cp),sheet:p.d?{matk:p.d.matk,maxHp:p.d.maxHp,healK:p.d.healK,int:p.d.int}:null,srv,sw,bf,p3};const t='NCLAB2:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');const done=()=>alert('คัดลอกรหัสบิลด์แล้ว กลับไปที่หน้าห้องแล็บได้เลย (ถ้าแล็บไม่ดึงเอง กด Ctrl+V ที่หน้าแล็บ)');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done,()=>prompt('คัดลอกข้อความนี้ไปวางในห้องแล็บ',t))}catch(e){alert('ดึงบิลด์ไม่สำเร็จ: '+e.message)}})()";
+    const GAME_LINE = "(()=>{try{const N=window.__nc||window.NC,p=N&&N.game&&N.game.player;if(!p||p.kind!=='player'||!p.job){alert('เปิดหน้าเกม Night Camp และเข้าตัวละครของคุณก่อน แล้วกดอีกครั้ง');return}const J=(x)=>{try{return JSON.parse(JSON.stringify(x))}catch(e){return null}},wu=p.wu||{},bag=p.bag||[],cp=(x)=>x&&{i:x.id,u:x.u,r:x.ref||0,t:x.taint||null,o:(x.rows||[]).map((r)=>[r.k,r.v,r.sub||null,r.tier||0]),rv:x.rv||null,dm:x.dm||0,g:x.g||0},worn={},on=new Set();for(const sl in wu){const it=bag.find((x)=>x.u===wu[sl]);if(it){worn[sl]=cp(it);on.add(it.u)}}const NN=window.NC||N,W=NN.OnlineWorld,BL=(W&&W.snap&&W.snap.self&&W.snap.self.buildLoot)||null,ex={};if(BL){ex.runes=J(BL.runes||null);ex.pas=[BL.pas||null,BL.pas2||null,BL.pas3||null];ex.act=J(BL.slots||null);ex.artPts=BL.artV?J(BL.artPts||null):null}else if(NN.BL&&NN.BL.runesOf){ex.runes={};for(const id in (p.skills||{})){const r=NN.BL.runesOf(id);if(r&&r.length)ex.runes[id]=J(r)}}const SD=W&&W.snap&&W.snap.self&&W.snap.self.derived,srv=SD?{}:null;if(SD){for(const k of ['matk','maxHp','maxSp','str','agi','vit','int','dex','luk','batk','watk','aspd','aspdMul','castPct','cdr','mdef','def','flee','hit','crit','healK','vdef','pdodge'])if(SD[k]!=null)srv[k]=J(SD[k]);if(SD.detail&&SD.detail.mods)srv.mods=J(SD.detail.mods)}const S2=NN.OnlineS2,sw=S2&&S2.view&&S2.view.sw?J(S2.view.sw):null;const G0=N.game,SS=W&&W.snap&&W.snap.self,ids=(B)=>{const r=[];for(const k in (B||{}))if(+B[k]>0)r.push(k);return r},MM=(SS&&SS.meters)||{},ml=(x)=>{const r={};for(const k in MM)if(k.indexOf(x)===0&&+MM[k]>0)r[k.slice(x.length)]=+MM[k];return r},C3=NN.C3,bf={c:{on:ids(p.buffs),lv:J(p.buffLv||{}),gift:Object.keys(p.buffGift||{}).filter((k)=>p.buffGift[k]),bless:p.buffs&&p.buffs.bless>0?(p.blessK||1):0,awake:C3&&C3.awake?(C3.awake(p)?1:0):(p.c3&&G0&&p.c3.until>G0.time?1:0)},s:SS&&SS.buffs&&typeof SS.buffs==='object'?{on:ids(SS.buffs),lv:ml('buffLv.'),gift:Object.keys(ml('buffGift.')),awake:MM.c3Awake!=null?(+MM.c3Awake>0?1:0):null}:null};let p3=null;try{const PI=NN.PetInk,SE=NN.Season;p3={dur:SS&&SS.dur?J(SS.dur):null,stars:SS&&SS.season&&SS.season.stars?J(SS.season.stars):(SE&&SE.stars?J(SE.stars()):null),ks:BL&&BL.keystone?J(BL.keystone):null,relics:BL&&Array.isArray(BL.relicsOn)?J(BL.relicsOn):null,pet:null};if(PI&&PI.on&&PI.look){const L=PI.look();p3.pet=L==='ink'?'ink':(NN.PETS&&NN.PETS[L]&&NN.PETS[L].tier)||null}}catch(e){}const o={v:2,job:p.job,lv:p.lv,jobLv:p.jobLv,base:p.base,sb:(()=>{try{const C=window.NC;return C.statusLeft(p)-C.statusPointsAt(p.lv)+C.STAT_KEYS.reduce((s,k)=>s+C.statSpent(p.base[k]),0)}catch(e){return 0}})(),skills:p.skills,equip:p.equip,worn,hotbar:p.hotbar,extra:ex,bag:bag.filter((x)=>!on.has(x.u)).slice(0,300).map(cp),sheet:p.d?{matk:p.d.matk,maxHp:p.d.maxHp,healK:p.d.healK,int:p.d.int}:null,srv,sw,bf,p3};const t='NCLAB2:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');const done=()=>alert('คัดลอกรหัสบิลด์แล้ว กลับไปที่หน้าห้องแล็บได้เลย (ถ้าแล็บไม่ดึงเอง กด Ctrl+V ที่หน้าแล็บ)');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done,()=>prompt('คัดลอกข้อความนี้ไปวางในห้องแล็บ',t))}catch(e){alert('ดึงบิลด์ไม่สำเร็จ: '+e.message)}})()";
 
-    return { setData, data, derive, compute, suggest, targetOf, castModel, defaultBuild, lvOf, skillPts, ptsAt, spent, cost1, cap, eff,
+    return { setData, data, derive, compute, suggest, targetOf, castModel, defaultBuild, lvOf, skillPts, ptsAt, ptsOf, spent, cost1, cap, eff,
       monHit, guardK, survive, expectOf, elementRank, statusSim, evalB, searchOwned, searchOwnedGen, searchGen, rowNumbers, equipPiece, formulaList, setFormula, overrides: () => Object.assign({}, OVR), ST_TH, RX_TH, AI_GAP,
-      slotLv, runeFits, runeSlots, runeLive, reqMet,
+      slotLv, runeFits, runeSlots, runeLive, reqMet, twoH, BASIC_ID, basicLv, basicFits,
       skillCover, reqMet, reqFnWhy: (b, id) => (REQFN[id] && !REQFN[id][0](b) ? REQFN[id][1] : ''), encode, decode, fromGame, GAME_LINE, norm, swapSlot, CONF, SLOTS, ST, autoList, jobs: () => D.jobs, job: (id) => J[id], sk, mons: () => D.mons,
       // (ชิ้นส่วนสูตรทีละชิ้น ให้สคริปต์เทียบกับเกม scripts/lab/oracle.py เรียกได้ตรง ๆ)
       parts: { apModsOf, rolled, rv, runeSlots, apParts, artModel, castModel, simulate, withArea, targetOf, statusSim, apWords, levelOfPts, s2apply, bookPct, swOf, castT, delayOf, cdOf, hitOf, elMod, clsOf, runeFx, gearOf, modsOf, c3Of, loadoutOf, weaponOk, weaponBonus, lvU, p3Hit, p3Mods, p3Open, durK, gradeNightOf, HEALS: () => HEALS } };
@@ -2489,9 +2496,11 @@
     if (drawing) { again = 1; return; }
     drawing = 1; let n = 0;
     try { do { again = 0; draw0(); } while (again && ++n < 3); }
-    catch (e) { failBox('แสดงหน้านี้ไม่สำเร็จ: ' + ((e && e.message) || e)); }
+    catch (e) { failBox('แสดงหน้านี้ไม่สำเร็จ: ' + ((e && e.message) || e) + whereOf(e)); }
     finally { drawing = 0; again = 0; }
   }
+  // (บอกจุดที่พังสั้น ๆ: ชื่อฟังก์ชันกับบรรทัดในสแตก 2 ชั้นแรก ให้แคปมาแล้วแก้ตรงจุดได้)
+  const whereOf = (e) => { try { const L = String((e && e.stack) || '').split('\n').map((x) => x.trim()).filter((x) => /^at /.test(x) && !/<anonymous>/.test(x)).slice(0, 2).map((x) => x.replace(/^at /, '').replace(/\(?[a-z-]+:[^ ]*\/([^/ ]+:\d+):\d+\)?$/, '$1')); return L.length ? ' · จุดที่พัง: ' + L.join(' ← ') : ''; } catch (x) { return ''; } };
   // (คำนวณหรือวาดพัง: ล้างหน้าเก่าที่ปุ่มยังผูกกับผลเดิมทิ้ง แล้วให้ทางออก)
   function failBox(msg) {
     box.innerHTML = '<p class="empty">' + esc(msg) + '</p><div class="lb-f"><button type="button" class="lb-btn" data-act="redraw">ลองใหม่</button><button type="button" class="lb-btn" data-act="repick">เปลี่ยนอาชีพ</button><button type="button" class="lb-btn" data-act="wipe">ล้างบิลด์</button></div>';
@@ -2547,7 +2556,7 @@
     showStoreErr();
   }
   // (หลังวาดใหม่ คืนโฟกัสให้ปุ่มเดิม: หาจากแอตทริบิวต์ data-* ของมัน)
-  const FATTR = ['data-pk', 'data-sl', 'data-ci', 'data-dr', 'data-st', 'data-dd', 'data-skt', 'data-rt', 'data-view', 'data-slot', 'data-act', 'data-tgn', 'data-tgboss', 'data-tgr', 'data-night', 'data-alv', 'data-art', 'data-ai2', 'data-flagb', 'data-rf', 'data-lvb', 'data-rowed', 'data-unequip', 'data-save', 'data-load', 'data-x', 'data-pt', 'data-fm', 'data-wd', 'data-k', 'data-ai', 'data-own', 'data-coat', 'data-rule', 'data-sks', 'data-sksr', 'data-mt', 'data-tool', 'data-p3', 'data-p3r'];
+  const FATTR = ['data-brn', 'data-brndel', 'data-pk', 'data-sl', 'data-ci', 'data-dr', 'data-st', 'data-dd', 'data-skt', 'data-rt', 'data-view', 'data-slot', 'data-act', 'data-tgn', 'data-tgboss', 'data-tgr', 'data-night', 'data-alv', 'data-art', 'data-ai2', 'data-flagb', 'data-rf', 'data-lvb', 'data-rowed', 'data-unequip', 'data-save', 'data-load', 'data-x', 'data-pt', 'data-fm', 'data-wd', 'data-k', 'data-ai', 'data-own', 'data-coat', 'data-rule', 'data-sks', 'data-sksr', 'data-mt', 'data-tool', 'data-p3', 'data-p3r'];
   function focusSel(el) {
     if (!el || !el.getAttribute || el === document.body) return null;
     if (el.id && /^lb-/.test(el.id)) return '#' + el.id;
@@ -2598,6 +2607,7 @@
   // ---- หน้าต่างอุปกรณ์: ช่องของรอบตัวละคร ----
   function eqTile(b, sl) {
     const D0 = E.data(), id = b.eq[sl], it = id && D0.items[id], ref = sl === 'weapon' ? (b.ref && b.ref.weapon) || 0 : 0, nr = (b.rows || []).filter((x) => x.s === sl).length;
+    if (sl === 'shield' && E.twoH(b)) return `<span class="lb-slt empty lb-no2h" data-sl="shield" role="note" aria-label="${SLN[sl]}: ใส่ไม่ได้ ถืออาวุธสองมือ${it ? ' (' + esc(it.n) + ' ไม่นับ)' : ''}"><i class="lb-plus" aria-hidden="true">✕</i><span class="lb-slx"><small>${SLS[sl]}</small><b>อาวุธสองมือ</b></span></span>`;
     return `<button type="button" class="lb-slt${it ? '' : ' empty'}${selSl === sl ? ' sel' : ''}" data-pk="slot" data-sl="${sl}" aria-label="${SLN[sl]}: ${it ? esc(it.n) + (ref ? ' +' + ref : '') + (nr ? ' ออฟ ' + nr + ' แถว' : '') + ' (แตะเพื่อแก้ตีบวกและออฟ)' : 'ว่าง แตะเพื่อใส่ไอเทม'}">
       ${it ? IIC(it, 40) : '<i class="lb-plus" aria-hidden="true">+</i>'}<span class="lb-slx"><small>${SLS[sl]}</small><b>${it ? esc(it.n) : 'ใส่ไอเทม'}</b></span>${ref ? `<i class="lb-bdg">+${ref}</i>` : ''}${nr ? `<i class="lb-bdg o" aria-hidden="true">${nr}</i>` : ''}</button>`;
   }
@@ -2877,6 +2887,7 @@
     const D0 = E.data();
     return `<div class="lb-blk" role="group" aria-label="ไอเทมที่ใส่"><div class="lb-bh"><h3>ไอเทมที่ใส่</h3><span class="cap">แตะชิ้นไหนเพื่อแก้ตีบวกและออฟ</span></div>
       <div class="lb-eql">${EQR.concat(EQL).map((sl) => { const id = b.eq[sl], it = id && D0.items[id], ref = sl === 'weapon' ? (b.ref && b.ref.weapon) || 0 : 0, nr = (b.rows || []).filter((x) => x.s === sl).length;
+        if (sl === 'shield' && E.twoH(b)) return `<span class="lb-eqrow empty lb-no2h" role="note"><i class="lb-plus" aria-hidden="true">✕</i><span><small>${SLS[sl]}</small><b>ใส่ไม่ได้ (อาวุธสองมือ)</b></span></span>`;
         return `<button type="button" class="lb-eqrow${it ? '' : ' empty'}${selSl === sl ? ' sel' : ''}" data-pk="slot" data-sl="${sl}" aria-label="${SLN[sl]}: ${it ? esc(it.n) + (ref ? ' +' + ref : '') + (nr ? ' ออฟ ' + nr + ' แถว' : '') : 'ว่าง แตะเพื่อใส่ไอเทม'}">${it ? IIC(it, 32) : '<i class="lb-plus" aria-hidden="true">+</i>'}<span><small>${SLS[sl]}</small><b>${it ? esc(it.n) + (ref ? ' +' + ref : '') : 'ใส่ไอเทม'}</b></span>${nr ? `<i class="lb-eqo mono" aria-hidden="true">ออฟ ${nr}</i>` : ''}</button>`; }).join('')}</div></div>`;
   }
   // (รูนรวมทุกสกิลโจมตีที่เรียนแล้ว: แตะแถวเพื่อเปิดแผ่นสกิลที่ใส่/เปลี่ยนรูน)
@@ -2884,7 +2895,17 @@
     const D0 = E.data(), ids = E.job(b.job).sk.filter((id) => { const s = E.sk(id); return s && (s.k === 'active' || s.k === 'buff' || (b.runes && b.runes[id])) && E.lvOf(b, id) > 0 && !['q', 'e'].includes(id); });
     const RT = ['I', 'II', 'III'];
     // r6: ช่องปลดตามเลเวลสกิล (ช่อง 1 ครึ่งหนึ่งของเลเวลสูงสุด ช่อง 2 เลเวลสูงสุด) · ช่องล็อกบอก "🔒 ปลดที่ Lv N" · รูนที่ไม่ทำงานจาง + เหตุผล
-    return `<div class="lb-blk" role="group" aria-label="รูน"><div class="lb-bh"><h3>รูน</h3><span class="cap">สกิลที่เรียนแล้ว สกิลละ 2 ช่อง ช่องปลดตามเลเวลสกิล · แตะเพื่อแก้</span></div>
+    // (6 ธ.ค.) แถวตีปกติ (bl_basic): 3 ช่อง ปลดตามเลเวลตัวละคร Lv 40/70/90 · ใส่ได้เฉพาะรูนตีปกติ/รูนลุ้น (E.basicFits) · ผู้ทำ: Claude · 6 ธ.ค. 2026
+    const BID = E.BASIC_ID, brn = (b.runes && b.runes[BID]) || [], bst = E.runeSlots(b, BID), clv = b.lv || 1;
+    const bcell = (k) => { const need = E.basicLv(k), x = brn[k], lock = clv < need;
+      if (!x) return lock ? `<i class="lb-rnx empty locked" role="note" aria-label="ช่องตีปกติ ${k + 1} ล็อก ปลดที่ตัวละคร Lv ${need}">🔒 ปลดที่ Lv ${need}</i>`
+        : `<button type="button" class="lb-rnx empty" data-brn="${k}" aria-label="ใส่รูนตีปกติช่อง ${k + 1}">+ ใส่รูน</button>`;
+      const R0 = D0.runes.find((y) => y.n === x[0]), T0 = R0 && R0.tiers[Math.min(R0.tiers.length - 1, x[1])], y = bst.find((z) => z[0] === k);
+      const why = !y || !y[4] ? '' : y[4] === 'lock' ? `ไม่ทำงาน: ช่องนี้ปลดที่ตัวละคร Lv ${need} (ตอนนี้ Lv ${clv})` : 'ไม่ทำงาน: รูนชนิดนี้ใส่ตีปกติไม่ได้';
+      return `<span class="lb-rnw${why ? ' dead' : ''}"><button type="button" class="lb-rnx${why ? ' dead' : ''}" data-brn="${k}" ${why ? `title="${esc(why)}"` : ''} aria-label="เปลี่ยนรูนตีปกติช่อง ${k + 1}: ${esc(x[0])} ${RT[x[1]] || ''}${why ? ' · ' + esc(why) : ''}">${SPR('runes', T0 ? T0.i : null, 22, '')}<span>${esc(x[0].replace(/^รูน/, ''))} ${RT[x[1]] || ''}${why ? `<small class="lb-rwhy">${why}</small>` : ''}</span></button><button type="button" class="lb-x" data-brndel="${k}" aria-label="ถอดรูน ${esc(x[0])} ออกจากตีปกติ">✕</button></span>`; };
+    const basicRow = `<div class="lb-rnr lb-rnb" role="group" aria-label="รูนตีปกติ 3 ช่อง"><span class="lb-rnn"><b>ตีปกติ</b><small class="mono">ตัวละคร Lv ${clv}</small></span><span class="lb-rnc lb-rnc3">${[0, 1, 2].map(bcell).join('')}</span></div>`;
+    return `<div class="lb-blk" role="group" aria-label="รูน"><div class="lb-bh"><h3>รูน</h3><span class="cap">ตีปกติ 3 ช่อง ปลดที่ตัวละคร Lv 40/70/90 · สกิลที่เรียนแล้ว สกิลละ 2 ช่อง ปลดตามเลเวลสกิล · แตะเพื่อแก้</span></div>
+      <div class="lb-rnl">${basicRow}</div>
       ${ids.length ? `<div class="lb-rnl">${ids.map((id) => { const s = E.sk(id), rn = (b.runes && b.runes[id]) || [], lv = E.lvOf(b, id), rst = E.runeSlots(b, id);
         const cell = (k) => { const need = E.slotLv(id, k); if (need > s.max) return '<i class="lb-rnx none" aria-hidden="true"></i>'; const x = rn[k];
           if (!x) return lv < need ? `<i class="lb-rnx empty locked" data-rlock="${k}">🔒 ปลดที่ Lv ${need}</i>` : '<i class="lb-rnx empty">ว่าง</i>';
@@ -3200,7 +3221,7 @@
           <p class="cap">AUTO: ${list.map((id, k) => (k + 1) + '. ' + esc(E.sk(id).n)).join(' → ') || '–'}</p>
           <h4>ไอเทมและออฟ</h4><div class="lb-aig">${E.SLOTS.filter((sl) => nb.eq[sl]).map((sl) => { const it = D0.items[nb.eq[sl]], rows = (nb.rows || []).filter((r0) => r0.s === sl);
             return `<div>${IIC(it, 32)}<span><small>${SLN[sl]}</small><button type="button" class="wtxt" data-where="${esc(it.n)}">${esc(it.n)}</button>${rows.length ? `<small>${rows.map((r0) => esc(rowName(r0)) + ' +' + esc(r0.v)).join(' · ')}</small>` : ''}</span></div>`; }).join('')}</div>
-          <h4>รูน</h4><p>${Object.entries(nb.runes || {}).filter(([, a]) => a && a.length).map(([id, a]) => `${esc(E.sk(id).n)}: ${a.map(([n, t]) => { const R0 = D0.runes.find((y) => y.n === n), T0 = R0 && R0.tiers[t]; return `<button type="button" class="hchip" data-where="${esc(n)}" title="${esc(n)} ดรอปจากไหน">${SPR('runes', T0 ? T0.i : null, 20, '')}<span>${esc(n)} ${['I', 'II', 'III'][t]}</span></button>`; }).join(' ')}`).join('<br>') || '–'}</p>
+          <h4>รูน</h4><p>${Object.entries(nb.runes || {}).filter(([, a]) => a && a.length).map(([id, a]) => `${esc(id === 'bl_basic' ? 'ตีปกติ' : (E.sk(id) || {}).n || id)}: ${a.filter(Boolean).map(([n, t]) => { const R0 = D0.runes.find((y) => y.n === n), T0 = R0 && R0.tiers[t]; return `<button type="button" class="hchip" data-where="${esc(n)}" title="${esc(n)} ดรอปจากไหน">${SPR('runes', T0 ? T0.i : null, 20, '')}<span>${esc(n)} ${['I', 'II', 'III'][t]}</span></button>`; }).join(' ')}`).join('<br>') || '–'}</p>
           <h4>การ์ด</h4><p>${(nb.cards || []).filter(Boolean).map((id) => { const c = D0.cards.find((y) => y.id === id); return c ? `<span class="lb-chip">${esc(c.n)} · ${esc(c.p)}</span>` : ''; }).join(' ') || '–'}</p>
           <h4>อาหาร / ยา</h4><p>${(nb.food || []).map((id) => { const f = (D0.dishes || []).find((y) => y.id === id); return f ? `<button type="button" class="hchip" data-where="${esc(f.n)}"><span>${esc(f.n)}</span><small>${esc(f.tag)}</small></button>` : ''; }).join(' ') || 'ไม่ต้องกิน'}</p>
         </div></details>`; }).join('')}`;
@@ -3343,11 +3364,19 @@ postMessage({t:'done',id:q.id,res:res})}catch(e){postMessage({t:'err',id:q.id,ms
         upd((x) => { x.rows = x.rows || []; const nr = Object.assign({ s: sl, k, v: (tr[0] + tr[1]) / 2, tier: t }, sub ? { sub } : {}); if (old && x.rows[ri]) x.rows[ri] = nr; else x.rows.push(nr); }); } });
   }
   function pkRune(skid, ri) {
+    if (skid === E.BASIC_ID) return pkBasicRune(ri);
     const D0 = E.data(), s = E.sk(skid);
     // r6: แสดงเฉพาะรูนที่ใส่สกิลนี้ได้จริง (เกม NC.BL.fits) · ใส่ลงช่องที่แตะ (ri) ตามตำแหน่ง
     const items = D0.runes.map((R, i) => [R, i]).filter(([R]) => E.runeFits(skid, R)).map(([R, i]) => ({ id: String(i), n: R.n, ic: SPR('runes', R.tiers[0] ? R.tiers[0].i : R.i, 40, ''), sub: R.tiers.map((T) => T.t + ': ' + T.e).join(' / '), f: { tg: /ลูกยิง/.test(R.tg) ? 'p' : /พื้นที่|วง/.test(R.tg) ? 'r' : 'a' } }));
     picker({ title: 'ใส่รูนให้ ' + s.n + ' ช่อง ' + ((ri | 0) + 1) + ' (เฉพาะรูนที่ใส่สกิลนี้ได้ ' + items.length + ' แบบ)', items, filters: [{ k: 't', th: 'ขั้น', opts: [['0', 'I'], ['1', 'II'], ['2', 'III']], v: '0', param: true }, { k: 'tg', th: 'ใส่ใน', opts: [['', 'ทุกแบบ'], ['a', 'ทุกสกิล'], ['p', 'สกิลลูกยิง'], ['r', 'สกิลวง']] }],
       onPick: (id, fv) => { if (id === '') return; upd((x) => { x.runes = x.runes || {}; const a = (x.runes[skid] || []).slice(0, 2), nr = [D0.runes[+id].n, +fv.t || 0], k = ri == null ? [0, 1].find((i) => !a[i]) : ri; if (k == null) return; a[k] = nr; for (let i = 0; i < 2; i++) if (!a[i]) a[i] = null; while (a.length && !a[a.length - 1]) a.pop(); x.runes[skid] = a; }); } });
+  }
+  // (6 ธ.ค.) เลือกรูนช่องตีปกติ: เฉพาะรูนตีปกติ/รูนลุ้น (E.basicFits = เกม on 'basic' / s2.proc) · 3 ช่อง · ผู้ทำ: Claude · 6 ธ.ค. 2026
+  function pkBasicRune(ri) {
+    const D0 = E.data(), BID = E.BASIC_ID;
+    const items = D0.runes.map((R, i) => [R, i]).filter(([R]) => E.basicFits(R)).map(([R, i]) => ({ id: String(i), n: R.n, ic: SPR('runes', R.tiers[0] ? R.tiers[0].i : R.i, 40, ''), sub: R.tiers.map((T) => T.t + ': ' + T.e).join(' / ') }));
+    picker({ title: 'ใส่รูนตีปกติ ช่อง ' + ((ri | 0) + 1) + ' (รูนที่ใส่ตีปกติได้ ' + items.length + ' แบบ)', items, filters: [{ k: 't', th: 'ขั้น', opts: [['0', 'I'], ['1', 'II'], ['2', 'III']], v: '0', param: true }],
+      onPick: (id, fv) => { if (id === '') return; upd((x) => { x.runes = x.runes || {}; const a = (x.runes[BID] || []).slice(0, 3), k = ri | 0; a[k] = [D0.runes[+id].n, +fv.t || 0]; for (let i = 0; i < 3; i++) if (!a[i]) a[i] = null; while (a.length && !a[a.length - 1]) a.pop(); x.runes[BID] = a; }); } });
   }
   function pkCard(i) {
     const D0 = E.data(), b = B();
@@ -3476,10 +3505,10 @@ postMessage({t:'done',id:q.id,res:res})}catch(e){postMessage({t:'err',id:q.id,ms
     if (v.reset) bd.push(['rs', ICO_RESET, 'ต้องรีเซ็ตสเตตัส (ใช้ตั๋วรีสเตตัส)']);
     if (v.t === 'item') { const it = D0.items[v.id] || {}; ic = v.id && D0.items[v.id] ? IIC(it, z) : noPic(SLN[v.sl] || '', z); n = it.n || v.id; ch = 'เปลี่ยน' + (SLN[v.sl] || 'ไอเทม') + ' · Lv ' + (it.lv || '?') + (it.dmg ? ' · ดาเมจ ' + it.dmg.join('–') : ''); if (bag && !owned(v.id)) bd.push(['bag', ICO_BAG, 'ยังไม่มีในกระเป๋า ต้องหาหรือซื้อ']); }
     else if (v.t === 'set') { const ids = v.ids || [], it0 = D0.items[ids.find((id) => (D0.items[id] || {}).s === 'top') || ids[0]] || {}; ic = it0.s ? IIC(it0, z) : noPic('เซ็ต', z); n = 'เซ็ต ' + (v.n || ''); ch = 'ครบ 3 ชิ้น · ' + (v.tx || ''); if (bag && ids.some((id) => !owned(id))) bd.push(['bag', ICO_BAG, 'บางชิ้นยังไม่มีในกระเป๋า']); }
-    else if (v.t === 'rune') { ic = `<span class="lb-sgst">${SPR('runes', v.ri, z, '')}<span class="lb-sgsub">${SKI(sk(v.id), Math.round(z * 0.55))}</span></span>`; n = v.r + ' I'; ch = 'ใส่ที่ ' + (sk(v.id).n || v.id) + (v.e ? ' · ' + v.e : ''); }
-    else if (v.t === 'skill') { ic = SKI(sk(v.id), z); n = sk(v.id).n || v.id; ch = 'Lv ' + v.a + ' → ' + v.c; }
+    else if (v.t === 'rune') { ic = `<span class="lb-sgst">${SPR('runes', v.ri, z, '')}<span class="lb-sgsub">${SKI(sk(v.id), Math.round(z * 0.55))}</span></span>`; n = v.r + ' I'; ch = 'ใส่ที่ ' + (v.id === 'bl_basic' ? 'ตีปกติ' : (sk(v.id) || {}).n || v.id) + (v.e ? ' · ' + v.e : ''); }
+    else if (v.t === 'skill') { ic = SKI(sk(v.id), z); n = (sk(v.id) || {}).n || v.id; ch = 'Lv ' + v.a + ' → ' + v.c; }
     else if (v.t === 'stat') { ic = `<span class="lb-sgsc">${v.a ? statChip(v.a) + '<i aria-hidden="true">→</i>' : ''}${statChip(v.c)}</span>`; n = v.a ? SN[v.a] + ' → ' + SN[v.c] : 'ลงแต้มใน ' + SN[v.c]; ch = v.a ? 'ย้าย ' + v.k + ' แต้ม' : 'แต้มที่เหลือ ' + v.from + ' → ' + v.to; }
-    else if (v.t === 'auto') { ic = `<span class="lb-sgst">${SKI(sk(v.id), z)}<i class="lb-sgo ${v.on ? 'on' : 'off'}" aria-hidden="true">${v.on ? '▶' : '■'}</i></span>`; n = sk(v.id).n || v.id; ch = v.on ? 'เปิดใน AUTO' : 'ปิดใน AUTO'; }
+    else if (v.t === 'auto') { ic = `<span class="lb-sgst">${SKI(sk(v.id), z)}<i class="lb-sgo ${v.on ? 'on' : 'off'}" aria-hidden="true">${v.on ? '▶' : '■'}</i></span>`; n = (sk(v.id) || {}).n || v.id; ch = v.on ? 'เปิดใน AUTO' : 'ปิดใน AUTO'; }
     else if (v.t === 'food') { const f = v.id && (D0.dishes || []).find((y) => y.id === v.id); ic = f && f.ic != null ? SPR('mats', f.ic, z, '') : noPic(f && f.dr ? 'ดื่ม' : 'กิน', z); n = f ? f.n : 'อาหาร/ยา +5%'; ch = f ? (f.dr ? 'เครื่องดื่ม · ' : 'อาหาร · ') + (f.tag || '') : 'ATK และ MATK +5% (ตัวอย่าง)'; }
     return { ic: ic || `<i class="spr none" style="width:${z}px;height:${z}px" aria-hidden="true"></i>`, n, ch, bd };
   }
@@ -3531,7 +3560,7 @@ postMessage({t:'done',id:q.id,res:res})}catch(e){postMessage({t:'err',id:q.id,ms
   function stepStat(b, s, dd) {
     const v0 = b.base[s];
     if (dd < 0) b.base[s] = Math.max(5, b.base[s] - 1);
-    else { const l = E.ptsAt(b.lv) - E.spent(b.base); if (b.base[s] < 99 && E.cost1(b.base[s]) <= l) b.base[s]++; }
+    else { const l = E.ptsOf(b) - E.spent(b.base); if (b.base[s] < 99 && E.cost1(b.base[s]) <= l) b.base[s]++; }
     return b.base[s] !== v0;
   }
   // (กดค้างหยุดเสมอ: ปล่อยนิ้วที่ไหนก็ได้ในหน้า สลับหน้าต่าง/แท็บ หรือค่าไม่เปลี่ยนแล้ว (ถึง 5 หรือแต้มหมด) · กดปุ่มที่สองระหว่างค้าง = จบอันแรก)
@@ -3540,7 +3569,7 @@ postMessage({t:'done',id:q.id,res:res})}catch(e){postMessage({t:'err',id:q.id,ms
     e.preventDefault(); if (hold) { holdEnd(true); return; }
     const k = cur, s = x.dataset.st, dd = +x.dataset.dd;
     hold = { k, s, dd, before: JSON.stringify(slots[k]), t: 0, n: 0 };
-    const tick = () => { const b = slots[hold.k], ch = stepStat(b, s, dd); if (ch) hold.n++; const v = box.querySelector(`[data-stv="${s}"]`), l = box.querySelector('#lb-stleft'); if (v) v.textContent = b.base[s]; if (l) l.textContent = 'เหลือ ' + (E.ptsAt(b.lv) - E.spent(b.base)) + ' แต้ม'; return ch; };
+    const tick = () => { const b = slots[hold.k], ch = stepStat(b, s, dd); if (ch) hold.n++; const v = box.querySelector(`[data-stv="${s}"]`), l = box.querySelector('#lb-stleft'); if (v) v.textContent = b.base[s]; if (l) l.textContent = 'เหลือ ' + (E.ptsOf(b) - E.spent(b.base)) + ' แต้ม'; return ch; };
     const rep = () => { if (!hold) return; if (!tick()) { hold.t = 0; return; } hold.t = setTimeout(rep, 70); };
     if (tick()) hold.t = setTimeout(rep, 380);
     try { x.setPointerCapture(e.pointerId); } catch (er) { /* (ไม่ได้ก็ไม่เป็นไร: ปล่อยนิ้วที่ไหนในหน้าก็จบ) */ }
@@ -3597,6 +3626,8 @@ postMessage({t:'done',id:q.id,res:res})}catch(e){postMessage({t:'err',id:q.id,ms
     q('[data-p3r]').forEach((x) => x.onclick = () => upd((b) => { const k = x.dataset.p3r, a = (b.relics || []).slice(), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); b.relics = a; }));
     q('[data-wd]').forEach((x) => x.onchange = () => upd((b) => { const d = r.derived.wdmg.slice(); d[+x.dataset.wd] = +x.value || 1; b.wdmg = d; }));
     q('[data-skt]').forEach((x) => x.onclick = () => openSks(x.dataset.skt));
+    q('[data-brn]').forEach((x) => x.onclick = () => pkRune(E.BASIC_ID, +x.dataset.brn));
+    q('[data-brndel]').forEach((x) => x.onclick = () => upd((nb) => { const a = nb.runes && nb.runes[E.BASIC_ID]; if (!a) return; a[+x.dataset.brndel] = null; while (a.length && !a[a.length - 1]) a.pop(); if (!a.length) delete nb.runes[E.BASIC_ID]; }));
     q('button[data-card]').forEach((x) => x.onclick = () => upd((b) => { b.cards = (b.cards || []).slice(); b.cards[+x.dataset.card] = undefined; }));
     q('[data-unfood]').forEach((x) => x.onclick = () => upd((b) => { b.food = (b.food || []).filter((y) => y !== x.dataset.unfood); }));
     q('[data-tgn]').forEach((x) => x.onclick = () => upd((b) => { b.tgt = b.tgt || {}; b.tgt.n = +x.dataset.tgn; }));
